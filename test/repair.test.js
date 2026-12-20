@@ -10,3 +10,16 @@ test('Tirion can select one field without supplying executable code',()=>{
     assert.throws(()=>candidate(source,text),/Rejected/)
   assert.throws(()=>candidate('no placeholder',valid),/Missing/)
 })
+
+test('Markdown fences preserve the same allowed patch as plain text',()=>{
+  const line = 'idempotencyKey: request.requestId,'
+  for (const language of ['', 'js', 'javascript']) {
+    const fenced = '  ```'+language+'\r\n'+line+'  \r\n```  '
+    assert.equal(candidate(source,fenced),candidate(source,line))
+  }
+})
+
+test('long whitespace cannot hide unexpected text after a patch',()=>{
+  const answer = 'idempotencyKey: request.requestId'+' '.repeat(100_000)+'extra'
+  assert.throws(()=>candidate(source,answer),/Rejected/)
+})

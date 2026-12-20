@@ -6,7 +6,7 @@ const marker = '/* ASTRA_KEY */'
 
 export function candidate(source, answer) {
   if (!source.includes(marker)) throw new Error('Missing injection site')
-  const patch = answer.trim().replace(/^```(?:js|javascript)?\s*/,'').replace(/\s*```$/,'').trim()
+  const patch = answer.trim().replace(/^```(?:js|javascript)?\s*/,'').replace(/```$/,'').trim()
   // Only a single field selection can cross the model boundary.
   if (!/^idempotencyKey:\s*request\.(requestId|orderId),?$/.test(patch))
     throw new Error('Rejected unexpected Tirion output')
