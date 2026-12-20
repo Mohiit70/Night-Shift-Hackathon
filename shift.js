@@ -1,3 +1,4 @@
+import {checkCandidate} from './scripts/gate.js';
 import {roles,localModel} from './agents.js';
 import path from 'node:path';
 import {scout,checks} from './exercise.js';
@@ -39,10 +40,11 @@ const validateDir = (dir) => {
   return dir;
 };
 
-export async function shift(id) {
+export async function shift(id,sha) {
   const dir = path.resolve('.astra',validateDir(id));
   mkdirSync(dir,{recursive:true});
   const stages = {scout, reproduce:d=>checks(d,'before'), diagnose:roles.diagnose, repair, verify:d=>checks(d,'after'), brief:roles.brief};
+  if (sha) stages.gate = d=>checkCandidate(d,sha);
   const wrapped = Object.fromEntries(Object.entries(stages).map(([name,fn]) =>
     [name,typeof fn==='function' ? args=>runStage(dir,name,fn,args) : fn]));
   const result = await runShift(dir,wrapped,Object.keys(stages),localModel((...args)=>logEntry(dir,...args)));
@@ -50,4 +52,4 @@ export async function shift(id) {
   console.log('Local verification complete',dir);
 }
 
-if (process.argv[1] === import.meta.filename) await shift(process.argv[2] || 'demo');
+if (process.argv[1] === import.meta.filename) await shift(process.argv[2] || 'demo',process.argv[3]);

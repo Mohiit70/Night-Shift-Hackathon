@@ -8,7 +8,7 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "gate": "NODE_USE_ENV_PROXY=1 node scripts/gate.js $(git rev-parse HEAD)",
-    "shift": "node shift.js",
+    "shift": "NODE_USE_ENV_PROXY=1 node shift.js",
     "start": "node web/server.js"
   },
   "dependencies": {

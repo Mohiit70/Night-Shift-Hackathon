@@ -57,7 +57,9 @@ export function markdown(summary) {
   }
 
   report += '\n## Local verification · '+status+'\n';
-  report += 'This sandbox result does not establish SonarQube approval. Run npm run gate on the published revision.\n';
+  const gate = summary.events.findLast(e=>e.stage==='gate')
+  if (gate?.status==='completed') report += 'Candidate matches '+gate.result.sha+' · '+gate.result.check+'\n'
+  else report += 'This sandbox result does not establish SonarQube approval. Run npm run gate on the published revision.\n';
   report += '\n## Timeline (UTC)\n';
   for (const e of summary.events) {
     report += '- '+e.time+' · '+e.stage+' · '+e.status+'\n';

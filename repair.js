@@ -1,6 +1,6 @@
 import {execFileSync} from 'node:child_process'
 import {readFileSync,writeFileSync,renameSync,existsSync} from 'node:fs'
-import {resolve} from 'node:path'
+import {resolve,isAbsolute,basename} from 'node:path'
 
 const marker = '/* ASTRA_KEY */'
 
@@ -32,7 +32,10 @@ export async function repair(dir,{diagnosis}={}) {
   ].join('\n')
   const response = dir+'/repair.txt'
   if (!existsSync(response)) {
-    const answer = execFileSync('tirion',[
+    const executable = process.env.TIRION_BIN
+    if (!executable || !isAbsolute(executable) || basename(executable)!=='tirion')
+      throw new Error('Set TIRION_BIN to the absolute path to your trusted Tirion executable')
+    const answer = execFileSync(executable,[
       '--mode','ask','--no-subagents','--ephemeral','--max-model-requests','1',
       '--prompt-permission-mode','fail-on-ask','--instructions-file',resolve('repair.md'),
       '--prompt',prompt
