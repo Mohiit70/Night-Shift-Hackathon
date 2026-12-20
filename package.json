@@ -7,7 +7,7 @@
   },
   "scripts": {
     "test": "node --test",
-    "gate": "node scripts/gate.js"
+    "gate": "NODE_USE_ENV_PROXY=1 node scripts/gate.js $(git rev-parse HEAD)"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.8.3"
