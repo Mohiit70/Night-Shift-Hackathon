@@ -130,3 +130,12 @@ approved cycle of an interrupted batch. It does not document six hours.
 Download the selected Markdown report or expand Repair evidence for raw TAP.
 Geist and IBM Plex Mono are served locally with licenses in `web/fonts`.
 Codex also contributed the console redesign and browser verification.
+
+## Coverage
+
+Run `npm run coverage` on Node 24 to generate `coverage/lcov.info` and
+print measurements for modules loaded by the Node test runner. This does
+not measure unimported files, the browser UI or external model processes.
+SonarQube Cloud automatic analysis does not import local reports. A CI
+scanner can use `sonar.javascript.lcov.reportPaths=coverage/lcov.info`
+after the tests in the same checkout. Keep the event quality gate intact.

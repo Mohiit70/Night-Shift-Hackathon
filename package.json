@@ -10,7 +10,8 @@
     "gate": "NODE_USE_ENV_PROXY=1 node scripts/gate.js $(git rev-parse HEAD)",
     "shift": "NODE_USE_ENV_PROXY=1 node shift.js",
     "start": "node web/server.js",
-    "overnight": "NODE_USE_ENV_PROXY=1 node overnight.js $(git rev-parse HEAD)"
+    "overnight": "NODE_USE_ENV_PROXY=1 node overnight.js $(git rev-parse HEAD)",
+    "coverage": "mkdir -p coverage && node --experimental-test-coverage --test-coverage-exclude='test/**' --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test test/*.test.js"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.8.3"
