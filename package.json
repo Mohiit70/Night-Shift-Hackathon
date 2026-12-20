@@ -6,7 +6,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "test": "node --test",
+    "test": "node --test test/*.test.js",
     "gate": "NODE_USE_ENV_PROXY=1 node scripts/gate.js $(git rev-parse HEAD)"
   },
   "dependencies": {
