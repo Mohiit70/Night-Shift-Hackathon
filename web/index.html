@@ -16,27 +16,27 @@
 <main>
   <div class="title">
     <div>
-      <div class="eyebrow"><i></i> Nova Commerce <span>/</span> Refund reliability</div>
+      <div class="eyebrow"><b aria-hidden="true"></b> Nova Commerce <span>/</span> Refund reliability</div>
       <h1>Lost receipt recovery</h1>
       <div class="meta"><span id="result"></span><span id="stamp"></span><span id="archive"></span></div>
       <span id="status" role="status">Connecting…</span>
     </div>
-    <a hidden id="download" download="morning-report.md"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Morning report</a>
+    <a hidden href="/runs" id="download" download="morning-report.md"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Morning report</a>
   </div>
   <section class="score" aria-label="Tests passed">
     <svg id="orbit" viewBox="0 0 540 220" aria-hidden="true"></svg>
     <div class="metric"><small>Before repair</small><output id="beforeCount">—</output></div>
-    <svg class="arrow" viewBox="0 0 48 32"><path d="M2 16h42M30 2l14 14-14 14"/></svg>
+    <svg aria-hidden="true" class="arrow" viewBox="0 0 48 32"><path d="M2 16h42M30 2l14 14-14 14"/></svg>
     <div class="metric"><small>After repair</small><output id="afterCount">—</output></div>
     <div class="extra"><small>Elapsed</small><div id="elapsed">—</div><a id="gate" href="https://sonarcloud.io/dashboard?id=Mohiit70_Night-Shift-Hackathon">SonarQube</a></div>
   </section>
   <div class="grid">
     <section class="panel">
-      <h2><svg viewBox="0 0 24 24"><path d="m3 7 2 2 4-5M12 7h9M3 17l2 2 4-5m3 3h9"/></svg>Regression checks</h2>
-      <table><thead><tr><th>Test case</th><th>Before</th><th>After</th></tr></thead><tbody id="tests"></tbody></table>
+      <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 7 2 2 4-5M12 7h9M3 17l2 2 4-5m3 3h9"/></svg>Regression checks</h2>
+      <table aria-label="Refund test results"><thead><tr><th scope="col">Test case</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody id="tests"></tbody></table>
     </section>
     <section class="panel">
-      <h2><svg viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Omega activity<small>UTC</small></h2>
+      <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Omega activity<small>UTC</small></h2>
       <div id="timeline"></div>
     </section>
   </div>

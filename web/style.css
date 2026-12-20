@@ -17,7 +17,7 @@ select{font-size:13px;max-width:56%;background:white;padding:9px 12px;border:1px
 .eyebrow,small,th{text-transform:uppercase;letter-spacing:.08em}
 .eyebrow{gap:10px;color:#51596b}
 .eyebrow span{color:#9da2ae}
-i{height:9px;width:9px;background:var(--blue);transform:rotate(45deg)}
+.eyebrow b{height:9px;width:9px;background:var(--blue);transform:rotate(45deg)}
 h1{margin:10px 0 14px;font-size:clamp(36px,4vw,54px);font-weight:590;letter-spacing:-.055em;line-height:1.08}
 .meta{gap:13px;color:var(--mute);font-size:14px;flex-wrap:wrap}
 #result:not(:empty){border-radius:5px;background:#e8eaf0;padding:4px 9px;font-weight:550;font-size:13px}
@@ -46,7 +46,7 @@ th{text-align:left;color:var(--mute);font:500 11px Plex,monospace;padding:4px 0 
 th:not(:first-child),td:not(:first-child){text-align:center;width:15%}
 td{padding:13px 0;border-top:1px solid #edf0f3}
 td:first-child:first-letter{text-transform:uppercase}
-.mark{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:50%;font:600 14px Geist;background:#e8ebef;color:#59606d;flex:none}
+.mark{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:50%;font:600 14px Geist,Arial,sans-serif;background:#e8ebef;color:#59606d;flex:none}
 .pass{background:#dff5eb;color:var(--green)}
 .fail{background:#ffebe6;color:var(--red)}
 article{gap:12px;position:relative;min-height:45px;font-size:14px}
