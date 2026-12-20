@@ -1,0 +1,7 @@
+node_modules/
+.astra/
+.tirion/
+.env*
+coverage/
+.scannerwork/
+*.log
