@@ -3,10 +3,11 @@ import {existsSync,readFileSync,readdirSync} from 'node:fs'
 import {summarize,markdown} from '../report.js'
 
 function listRuns() {
-  if (!existsSync('.astra')) return []
-  return readdirSync('.astra',{withFileTypes:true})
+  const local = existsSync('.astra') && readdirSync('.astra').some(id=>existsSync('.astra/'+id+'/events.jsonl'))
+  const root = local ? '.astra' : 'web/archive'
+  return readdirSync(root,{withFileTypes:true})
     .filter(entry=>entry.isDirectory() && /^[a-z0-9-]+$/i.test(entry.name))
-    .map(({name})=>'.astra/'+name)
+    .map(({name})=>root+'/'+name)
     .filter(dir=>existsSync(dir+'/events.jsonl'))
     .map(dir=>{
       const summary = summarize(dir)
@@ -14,7 +15,14 @@ function listRuns() {
         const path = dir+'/'+file
         return existsSync(path) ? [file+'\n'+readFileSync(path,'utf8')] : []
       }).join('\n')
-      return {...summary,evidence}
+      const cases = {}
+      for (const phase of ['before','after']) {
+        const path = dir+'/'+phase+'.tap'
+        const output = existsSync(path) ? readFileSync(path,'utf8') : ''
+        cases[phase] = Array.from(output.matchAll(/^(not )?ok (\d+) - (.+)$/gm),
+          ([,failed,id,name])=>({id,name,passed:!failed}))
+      }
+      return {...summary,evidence,cases,archived:!local}
     }).sort((a,b)=>String(b.started).localeCompare(String(a.started)))
 }
 
@@ -26,6 +34,11 @@ createServer((req,res)=>{
     res.end(body)
   }
   try {
+    if (req.url==='/style.css') return send('text/css',readFileSync('web/style.css'))
+    if (['/fonts/geist.woff2','/fonts/plex.woff2'].includes(req.url)) {
+      res.setHeader('Content-Type','font/woff2')
+      return res.end(readFileSync('web'+req.url))
+    }
     if (req.url==='/') return send('text/html',readFileSync('web/index.html'))
     if (req.url==='/console.js') return send('text/javascript',readFileSync('web/console.js'))
     if (req.url==='/runs') return send('application/json',JSON.stringify(listRuns()))

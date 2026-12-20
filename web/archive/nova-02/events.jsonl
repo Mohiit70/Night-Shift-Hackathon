@@ -1,0 +1,12 @@
+{"time":"2026-12-20T20:29:31.100Z","stage":"scout","status":"started","message":""}
+{"time":"2026-12-20T20:29:31.101Z","stage":"scout","status":"completed","result":{"fault":"missing idempotency key"},"message":""}
+{"time":"2026-12-20T20:29:31.136Z","stage":"reproduce","status":"started","message":""}
+{"time":"2026-12-20T20:29:31.333Z","stage":"reproduce","status":"completed","result":{"tests":6,"passed":4,"failures":"not ok 1 - a lost receipt must not cause a second payment. not ok 2 - concurrent redelivery returns the original receipt"},"message":""}
+{"time":"2026-12-20T20:29:31.393Z","stage":"diagnose","status":"started","message":""}
+{"time":"2026-12-20T20:29:42.054Z","stage":"diagnose","status":"completed","result":{"content":"The failures likely stem from insufficient idempotency key handling in concurrent requests and lack of proper receipt deduplication; to ensure safety, use a unique, globally scoped idempotency key per order and refund operation, and validate receipt uniqueness before processing."},"message":""}
+{"time":"2026-12-20T20:29:42.073Z","stage":"repair","status":"started","message":""}
+{"time":"2026-12-20T20:35:40.099Z","stage":"repair","status":"completed","result":{"tool":"Tirion","field":"idempotencyKey"},"message":""}
+{"time":"2026-12-20T20:35:40.250Z","stage":"verify","status":"started","message":""}
+{"time":"2026-12-20T20:35:40.464Z","stage":"verify","status":"completed","result":{"tests":6,"passed":6,"failures":""},"message":""}
+{"time":"2026-12-20T20:35:40.470Z","stage":"brief","status":"started","message":""}
+{"time":"2026-12-20T20:35:48.168Z","stage":"brief","status":"completed","result":{"content":"Nova local tests passed before repair: 4 of 6. After repair: 6 of 6. Repair completed by Tirion."},"message":""}

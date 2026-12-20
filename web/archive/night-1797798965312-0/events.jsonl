@@ -1,0 +1,14 @@
+{"time":"2026-12-20T20:36:05.345Z","stage":"scout","status":"started","message":""}
+{"time":"2026-12-20T20:36:05.346Z","stage":"scout","status":"completed","result":{"fault":"missing idempotency key"},"message":""}
+{"time":"2026-12-20T20:36:05.363Z","stage":"reproduce","status":"started","message":""}
+{"time":"2026-12-20T20:36:05.636Z","stage":"reproduce","status":"completed","result":{"tests":6,"passed":4,"failures":"not ok 1 - a lost receipt must not cause a second payment. not ok 2 - concurrent redelivery returns the original receipt"},"message":""}
+{"time":"2026-12-20T20:36:05.673Z","stage":"diagnose","status":"started","message":""}
+{"time":"2026-12-20T20:36:12.996Z","stage":"diagnose","status":"completed","result":{"content":"The failures likely stem from insufficient idempotency key handling in concurrent requests and lack of proper receipt deduplication; to ensure safety, use a unique, globally scoped idempotency key per order and refund operation, and validate receipt uniqueness before processing."},"message":""}
+{"time":"2026-12-20T20:36:13.008Z","stage":"repair","status":"started","message":""}
+{"time":"2026-12-20T20:39:38.859Z","stage":"repair","status":"completed","result":{"tool":"Tirion","field":"idempotencyKey"},"message":""}
+{"time":"2026-12-20T20:39:38.917Z","stage":"verify","status":"started","message":""}
+{"time":"2026-12-20T20:39:39.033Z","stage":"verify","status":"completed","result":{"tests":6,"passed":6,"failures":""},"message":""}
+{"time":"2026-12-20T20:39:39.039Z","stage":"brief","status":"started","message":""}
+{"time":"2026-12-20T20:39:41.872Z","stage":"brief","status":"completed","result":{"content":"Nova local tests passed before repair: 4 of 6. After repair: 6 of 6. Repair completed by Tirion."},"message":""}
+{"time":"2026-12-20T20:39:41.882Z","stage":"gate","status":"started","message":""}
+{"time":"2026-12-20T20:39:42.447Z","stage":"gate","status":"completed","result":{"sha":"0f09e15eb4210e25b47ebc8f3c8eda9d1b1326e3","check":"https://github.com/Mohiit70/Night-Shift-Hackathon/runs/156372022503","title":"Quality Gate passed"},"message":""}
