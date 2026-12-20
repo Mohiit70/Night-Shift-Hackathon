@@ -34,6 +34,7 @@ export function checks(dir, phase) {
   } else if (result.status!==0 || tests!==passed) {
     throw new Error('Repair rejected by independent tests');
   }
-  return {tests,passed};
+  const failures = output.split('\n').filter(line=>line.startsWith('not ok')).join('. ');
+  return {tests,passed,failures};
 }
 

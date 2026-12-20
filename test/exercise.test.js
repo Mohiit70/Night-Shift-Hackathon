@@ -8,7 +8,7 @@ test('an order-based key hides valid partial refunds and fails verification', t=
   const dir = mkdtempSync('.exercise-')
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
   scout(dir)
-  assert.deepEqual(checks(dir,'before'),{tests:6,passed:4})
+  assert.equal(checks(dir,'before').passed,4)
   const file = join(dir,'nova/refund.js')
   const broken = readFileSync(file,'utf8')
   writeFileSync(file,broken.replace('/* ASTRA_KEY */','idempotencyKey: request.orderId,'))

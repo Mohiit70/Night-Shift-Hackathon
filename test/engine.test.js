@@ -39,7 +39,7 @@ test('a killed worker resumes without repeating the settled refund', {timeout:30
       reconcile:async()=>{
         if (process.send) {
           process.send('checkpointed')
-          await new Promise(()=>{})
+          await new Promise(done=>setTimeout(done,30000))
         }
         appendFileSync(dir+'/ledger','verified\\n')
         return {ok:true}
@@ -58,4 +58,27 @@ test('a killed worker resumes without repeating the settled refund', {timeout:30
   const resumed = spawnSync(process.execPath,args,{encoding:'utf8',timeout:15000})
   assert.equal(resumed.status,0,resumed.stderr)
   assert.equal(readFileSync(join(dir,'ledger'),'utf8'),'paid\nverified\n')
+})
+
+test('the repair receives the diagnosis, and the briefing receives both counts',async t=>{
+  const {roles} = await import('../agents.js')
+  const dir = mkdtempSync(join(tmpdir(),'astra-team-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const inputs = []
+  const model = {id:'unit',supports:['text'],async generate({messages}){
+    inputs.push(messages.at(-1).content)
+    return {content:'unit diagnosis'}
+  }}
+  let note
+  const result = await runShift(dir,{
+    reproduce:()=>({tests:6,passed:4,failures:'lost receipt'}),
+    diagnose:roles.diagnose,
+    repair:({diagnosis})=>{note=diagnosis;return {tool:'test worker'}},
+    verify:()=>({tests:6,passed:6}),
+    brief:roles.brief
+  },[],model)
+  assert.equal(result.status,'succeeded')
+  assert.equal(note,'unit diagnosis')
+  assert.match(inputs[0],/lost receipt/)
+  assert.match(inputs[1],/4 of 6.*6 of 6.*test worker/)
 })
