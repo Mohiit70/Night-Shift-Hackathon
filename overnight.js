@@ -21,9 +21,10 @@ for (let cycle=0; cycle<=12; cycle++) {
   const due = start+cycle*30*60*1000
   await sleep(Math.max(0,due-performance.now()))
   const id = batch+'-'+cycle
-  log('checking',{id})
+  const scenario = ['refund','receipt','decision'][cycle%3]
+  log('checking',{id,scenario})
   try {
-    await shift(id,sha)
+    await shift(id,sha,scenario)
     const data = summarize('.astra/'+id)
     if (data.status!=='verified' || data.events.at(-1)?.result?.sha!==sha)
       throw new Error('Missing verification or approval')

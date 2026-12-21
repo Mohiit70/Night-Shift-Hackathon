@@ -69,22 +69,34 @@ experiment. Never run two workers against one ID concurrently.
 
 ## What actually runs
 
-1. Scout copies the refund module and its tests to an isolated run directory
-   and removes the payment key from that copy.
-2. Reproduction requires the lost-receipt and concurrent-delivery assertions
-   to fail. Crashes and empty test runs cannot satisfy it.
-3. An Omega diagnosis agent reads the failing test names. Its finding goes
-   to Tirion with the broken source and bank contract.
-4. Tirion proposes one JavaScript property. The worker accepts only a field
-   mapping from a short allowlist. Arbitrary generated code cannot run.
-5. The verifier checks that the test file is unchanged and runs the tests
-   in a fresh process. An order-level key fails the partial-refund check.
-6. An Omega briefing agent receives the measured counts. The console shows
-   its advisory text beside the original TAP results.
+Use a fresh run ID for each exercise. The third CLI argument chooses the
+fault. An empty second argument means local verification only.
 
-The exercise targets this one refund adapter. Candidates stay in
-`.astra/<run-id>/`. No workflow pushes, merges, or touches a real bank.
-A rejected patch needs inspection and a fresh run.
+| Exercise | Run locally | What must fail before repair |
+| --- | --- | --- |
+| Duplicate payout | `npm run shift -- lost-01` | Lost receipt and concurrent delivery |
+| API migration | `npm run shift -- bank-01 "" receipt` | Nested bank receipts and malformed IDs |
+| Invalid model output | `npm run shift -- model-01 "" decision` | A quoted boolean passes a weak type check |
+
+1. Scout copies the selected module and independent tests to a run folder.
+   It injects a fault in the copy. Reproduction requires the expected failing
+   tests and a complete suite.
+2. An Omega investigator receives the failing assertions and contract.
+   Tirion receives its diagnosis, the source, and an allowlist of edits.
+   The worker accepts one property or expression. Arbitrary model-generated
+   programs cannot run.
+3. The verifier compares the tests to the original and runs a fresh process.
+   A rejected assertion triggers **one** more Tirion attempt. The failed
+   TAP, first proposal and failing test names are preserved in `rejected.json`.
+   The second answer has its own cache, `retry.txt`. On restart the verifier
+   uses the saved rejection to resume. A second failed patch, changed suite,
+   malformed output or tool failure stops the workflow.
+4. An Omega briefing agent receives measured counts. The optional final
+   step checks the cloud gate and compares the repaired source to GitHub.
+
+These are bounded fault exercises on local commerce fixtures. Candidates
+stay under `.astra/<run-id>/`. No workflow pushes, merges or moves money.
+Use the same scenario, SHA and run ID when recovering a checkpoint.
 
 ## SonarQube Cloud
 
@@ -112,7 +124,7 @@ response can be reapplied if the worker stopped during the file update.
 ## Overnight exercise
 
 With both local services configured, run `npm run overnight` in a machine
-that will stay awake. The scheduler runs 13 independent checks spaced
+that will stay awake. The scheduler runs 13 checks rotating refund, receipt and decision faults, spaced
 30 minutes apart, starting immediately. Each run uses a new ID and the
 same pinned revision. The final cycle starts six hours after the first.
 Keep the checkout unchanged. Look in `.astra/night-*.jsonl` for the batch
@@ -139,3 +151,10 @@ not measure unimported files, the browser UI or external model processes.
 SonarQube Cloud automatic analysis does not import local reports. A CI
 scanner can use `sonar.javascript.lcov.reportPaths=coverage/lcov.info`
 after the tests in the same checkout. Keep the event quality gate intact.
+
+Run `node scripts/audit.js .astra/night-<timestamp>.jsonl` with the
+corresponding cycle directories alongside the log. The checker requires
+13 paired cycles, six elapsed hours on both clocks, a consistent revision,
+and local tests and gate events for each approval. It exits nonzero for
+blocked cycles or incomplete evidence. This checks internal consistency.
+It cannot independently prove that a person never intervened.
