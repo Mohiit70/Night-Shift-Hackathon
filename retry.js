@@ -21,12 +21,12 @@ export async function verifyWithRetry(dir,{check,repair,record}) {
   const {patch,failures} = JSON.parse(readFileSync(rejectedFile,'utf8'))
   record('retry','started',{failures})
   try {
-    await repair(dir,{
+    const proposal = await repair(dir,{
       retry:true,
       diagnosis:'Rejected '+patch.trim()+'. Choose a different option. '+failures.join('\n')
     })
     const result = check(dir,'after')
-    record('retry','completed',result)
+    record('retry','completed',{...result,...proposal})
     return result
   } catch (error) {
     record('retry','failed',null,error.message)

@@ -88,7 +88,7 @@ fault. An empty second argument means local verification only.
 3. The verifier compares the tests to the original and runs a fresh process.
    A rejected assertion triggers **one** more Tirion attempt. The failed
    TAP, first proposal and failing test names are preserved in `rejected.json`.
-   The second answer has its own cache, `retry.txt`. On restart the verifier
+   The retry removes the rejected choice and keeps the remaining labels stable. The second answer has its own cache, `retry.txt`. On restart the verifier
    uses the saved rejection to resume. A second failed patch, changed suite,
    malformed output or tool failure stops the workflow.
 4. An Omega briefing agent receives measured counts. The optional final

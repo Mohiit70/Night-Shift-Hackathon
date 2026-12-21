@@ -28,12 +28,17 @@ function atomic(file,content) {
 export async function repair(dir,{diagnosis,retry=false}={},spec=scenarios.refund) {
   const sourcePath = resolve(dir,spec.source)
   const source = readFileSync(dir+'/broken.js','utf8')
-  const failures = readFileSync(dir+'/before.tap','utf8').split('\n').filter(s=>s.startsWith('not ok'))
+  const previous = retry ? JSON.parse(readFileSync(dir+'/rejected.json','utf8')) : null
+  const rejected = previous && candidate(source,previous.patch,spec)
+  const failures = previous?.failures ?? readFileSync(dir+'/before.tap','utf8').split('\n').filter(s=>s.startsWith('not ok'))
+  // Keep the original labels so a cached answer cannot change meaning.
+  const options = spec.choices.flatMap((choice,index)=>
+    source.replace(spec.broken,choice) === rejected ? [] : ['ABC'[index]+' = '+choice])
   const prompt = [
     'Investigator note: '+(diagnosis || 'Unavailable'),
     spec.contract, ...failures, source,
     spec.instruction,
-    ...spec.choices.map((choice,index)=>'ABC'[index]+' = '+choice),
+    ...options,
     'Answer with only the letter of the selected replacement.'
   ].join('\n')
   const response = resolve(dir,retry ? 'retry.txt' : 'repair.txt')
@@ -49,6 +54,7 @@ export async function repair(dir,{diagnosis,retry=false}={},spec=scenarios.refun
     atomic(response,answer)
   }
   const fixed = candidate(source,readFileSync(response,'utf8'),spec)
+  if (fixed === rejected) throw new Error('Repair repeated the rejected proposal')
   atomic(sourcePath,fixed)
   const line = source.slice(0,source.indexOf(spec.broken)).split('\n').length
   return {tool:'Tirion',file:spec.source,edit:fixed.split('\n')[line-1].trim()}

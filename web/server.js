@@ -15,7 +15,7 @@ function listRuns() {
         const path = dir+'/'+file
         return existsSync(path) ? [file+'\n'+readFileSync(path,'utf8')] : []
       }).join('\n')
-      const edit = summary.events.find(e=>e.stage==='repair' && e.result?.edit)?.result
+      const edit = summary.events.findLast(e=>e.result?.edit)?.result
       const cases = {}
       for (const phase of ['before','after']) {
         const path = dir+'/'+phase+'.tap'

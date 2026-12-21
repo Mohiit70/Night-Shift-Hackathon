@@ -16,7 +16,7 @@ export const scenarios = {
     target:'reply?.receipt ?? reply', broken:'reply /* ASTRA_RECEIPT */',
     expected:[1,2],
     contract:'New bank responses put the transaction ID inside receipt. Legacy responses only have a top-level id. Prefer the nested object when provided.',
-    instruction:'Choose the expression for the receipt OBJECT, before reading its id. Support both schemas.',
+    instruction:'Choose the expression for the receipt OBJECT, before reading its id. A legacy reply has no receipt property. Its receipt object must be the reply itself. A nested-only lookup loses legacy transactions.',
     choices:['reply','reply?.receipt','reply?.receipt ?? reply']
   },
   decision:{

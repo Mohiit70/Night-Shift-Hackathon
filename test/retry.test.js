@@ -66,3 +66,11 @@ test('restart uses the saved rejection and cached second response',async t=>{
   assert.equal(readFileSync(dir+'/rejected.json','utf8'),evidence)
   assert.deepEqual(readFileSync(dir+'/nova/refund.js'),readFileSync('nova/refund.js'))
 })
+
+test('a retry cannot reapply a rejected edit using an equivalent letter',async t=>{
+  const dir=sandbox(t)
+  await repair(dir)
+  writeFileSync(dir+'/retry.txt','A')
+  await assert.rejects(verifyWithRetry(dir,{check:checks,record:()=>{},repair}),/repeated/)
+  assert.match(readFileSync(dir+'/after.tap','utf8'),/not ok 3/)
+})
