@@ -22,6 +22,7 @@ export async function verifyRevision(sha) {
 }
 
 export async function checkCandidate(dir,sha,file='nova/refund.js') {
+  if (file!=='nova/refund.js' && file!=='nova/contracts.js') throw new Error('Unknown candidate file')
   const result = await verifyRevision(sha)
   const url = 'https://api.github.com/repos/Mohiit70/Night-Shift-Hackathon/contents/'+file+'?ref='+sha
   const reply = await fetch(url,{signal:AbortSignal.timeout(20000)})

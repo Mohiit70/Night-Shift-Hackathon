@@ -17,6 +17,7 @@ function verifyApproval(file,id,name,event,sha){
 export function audit(file) {
   const rows=readFileSync(file,'utf8').trim().split('\n').map(line=>JSON.parse(line))
   const first=rows[0]
+  if(!/^night-[0-9]{13}$/.test(first.batch)) throw new Error('Invalid batch identifier')
   const last=rows.at(-1)
   const duration=Date.parse(last.time)-Date.parse(first.time)
   if(first.event!=='started'||last.event!=='finished'||rows.length!==28)
@@ -46,7 +47,10 @@ export function audit(file) {
 }
 
 if(process.argv[1]===import.meta.filename){
-  const result=audit(process.argv[2])
+  const batch=process.argv[2]
+  if(!/^\.astra\/night-[0-9]{13}\.jsonl$/.test(batch))
+    throw new Error('Expected .astra/night-<timestamp>.jsonl')
+  const result=audit(batch)
   console.log(result)
   if(result.blocked)process.exitCode=1
 }

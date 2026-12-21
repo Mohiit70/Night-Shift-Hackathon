@@ -11,7 +11,7 @@ test('audit distinguishes interrupted, short, blocked and unsupported runs',t=>{
   const path=join(dir,'fixture.jsonl')
   const rows=[]
   function add(event,ms,fields={}){
-    rows.push({batch:'fixture',sha:'a'.repeat(40),time:new Date(ms).toISOString(),event,...fields})
+    rows.push({batch:'night-1000000000000',sha:'a'.repeat(40),time:new Date(ms).toISOString(),event,...fields})
   }
   function read(){
     writeFileSync(path,rows.map(row=>JSON.stringify(row)).join('\n'))
@@ -20,7 +20,7 @@ test('audit distinguishes interrupted, short, blocked and unsupported runs',t=>{
   add('started',0)
   assert.throws(read,/Incomplete/)
   for(let i=0;i<13;i++){
-    const id='fixture-'+i
+    const id='night-1000000000000-'+i
     add('checking',i*1800000,{id,scenario:['refund','receipt','decision'][i%3]})
     add('blocked',i*1800000,{id})
   }

@@ -21,6 +21,7 @@ test('gate accepts only the matching Sonar run and identical published source',a
     assert.ok(url.endsWith('/contents/'+file+'?ref='+sha))
     return Response.json({content})
   })
+  await assert.rejects(checkCandidate('.',sha,'../file'),/Unknown candidate/)
   assert.equal((await checkCandidate('.',sha)).sha,sha)
   await assert.rejects(verifyRevision('main'),/Expected a commit SHA/)
 })
