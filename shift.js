@@ -1,8 +1,10 @@
+import {verifyWithRetry} from './retry.js';
+import {scenario} from './scenarios.js';
 import {checkCandidate} from './scripts/gate.js';
 import {roles,localModel} from './agents.js';
 import path from 'node:path';
 import {scout,checks} from './exercise.js';
-import {appendFileSync, mkdirSync} from 'node:fs';
+import {appendFileSync, mkdirSync, readFileSync, writeFileSync, existsSync} from 'node:fs';
 import {runShift} from './engine.js';
 import {repair} from './repair.js';
 
@@ -40,16 +42,32 @@ const validateDir = (dir) => {
   return dir;
 };
 
-export async function shift(id,sha) {
+export async function shift(id,sha,name='refund') {
   const dir = path.resolve('.astra',validateDir(id));
   mkdirSync(dir,{recursive:true});
-  const stages = {scout, reproduce:d=>checks(d,'before'), diagnose:roles.diagnose, repair, verify:d=>checks(d,'after'), brief:roles.brief};
-  if (sha) stages.gate = d=>checkCandidate(d,sha);
+  const spec = scenario(name);
+  const mission = path.join(dir,'mission.json');
+  const config = JSON.stringify({name,sha});
+  if (!existsSync(mission)) writeFileSync(mission,config,{flag:'wx'});
+  if (readFileSync(mission,'utf8')!==config) throw new Error('Run ID belongs to a different mission');
+  const check = (folder,phase)=>checks(folder,phase,spec);
+  const propose = (folder,args)=>repair(folder,args,spec);
+  const record = (...args)=>logEntry(dir,...args);
+  const stages = {
+    scout:d=>scout(d,spec),
+    reproduce:d=>check(d,'before'),
+    diagnose:{instructions:'Explain the likely cause and a safe fix in one sentence.',
+      input:'{{nodes.reproduce.content.failures}}. '+spec.contract},
+    repair:propose,
+    verify:d=>verifyWithRetry(d,{check,repair:propose,record}),
+    brief:roles.brief
+  };
+  if (sha) stages.gate = d=>checkCandidate(d,sha,spec.source);
   const wrapped = Object.fromEntries(Object.entries(stages).map(([name,fn]) =>
     [name,typeof fn==='function' ? args=>runStage(dir,name,fn,args) : fn]));
-  const result = await runShift(dir,wrapped,Object.keys(stages),localModel((...args)=>logEntry(dir,...args)));
+  const result = await runShift(dir,wrapped,Object.keys(stages),localModel(record));
   if (result.status!=='succeeded') throw new Error('Shift '+result.status);
   console.log('Local verification complete',dir);
 }
 
-if (process.argv[1] === import.meta.filename) await shift(process.argv[2] || 'demo',process.argv[3]);
+if (process.argv[1] === import.meta.filename) await shift(process.argv[2] || 'demo',process.argv[3] || undefined, process.argv[4]);

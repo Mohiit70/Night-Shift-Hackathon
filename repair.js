@@ -2,15 +2,22 @@ import {execFileSync} from 'node:child_process'
 import {readFileSync,writeFileSync,renameSync,existsSync} from 'node:fs'
 import {resolve,isAbsolute,basename} from 'node:path'
 
-const marker = '/* ASTRA_KEY */'
+import {scenarios} from './scenarios.js'
 
-export function candidate(source, answer) {
+export function candidate(source, answer, spec=scenarios.refund) {
+  const marker = spec.broken
   if (!source.includes(marker)) throw new Error('Missing injection site')
   const patch = answer.trim().replace(/^```(?:js|javascript)?\s*/,'').replace(/```$/,'').trim()
+  if (spec.choices) {
+    const expression = patch.replaceAll('"',"'").replace(/;$/,'')
+    if (!spec.choices.includes(expression)) throw new Error('Rejected unexpected Tirion output')
+    return source.replace(marker,expression)
+  }
   // Only a single field selection can cross the model boundary.
-  if (!/^idempotencyKey:\s*request\.(requestId|orderId),?$/.test(patch))
+  const match = /^idempotencyKey:\s*request\.(requestId|orderId),?$/.exec(patch)
+  if (!match)
     throw new Error('Rejected unexpected Tirion output')
-  return source.replace(marker,patch.endsWith(',') ? patch : patch+',')
+  return source.replace(marker,'idempotencyKey: request.'+match[1]+',')
 }
 
 function atomic(file,content) {
@@ -18,19 +25,16 @@ function atomic(file,content) {
   renameSync(file+'.tmp',file)
 }
 
-export async function repair(dir,{diagnosis}={}) {
-  const sourcePath = dir+'/nova/refund.js'
+export async function repair(dir,{diagnosis,retry=false}={},spec=scenarios.refund) {
+  const sourcePath = resolve(dir,spec.source)
   const source = readFileSync(dir+'/broken.js','utf8')
   const failures = readFileSync(dir+'/before.tap','utf8').split('\n').filter(s=>s.startsWith('not ok'))
   const prompt = [
     'Investigator note: '+(diagnosis || 'Unavailable'),
-    'Complete the missing payment property at /* ASTRA_KEY */.',
-    'The bank uses idempotencyKey to deduplicate transfers. One order can have several distinct refund requests.',
-    'Choose the stable request field that identifies a single refund across retries.',
-    'Respond with ONLY the missing JavaScript property line in the form idempotencyKey: request.FIELD,',
+    spec.contract, spec.instruction,
     'No tools or explanation.', ...failures, source
   ].join('\n')
-  const response = dir+'/repair.txt'
+  const response = resolve(dir,retry ? 'retry.txt' : 'repair.txt')
   if (!existsSync(response)) {
     const executable = process.env.TIRION_BIN
     if (!executable || !isAbsolute(executable) || basename(executable)!=='tirion')
@@ -42,7 +46,7 @@ export async function repair(dir,{diagnosis}={}) {
     ],{cwd:dir,encoding:'utf8',timeout:900000,stdio:['ignore','pipe','inherit']})
     atomic(response,answer)
   }
-  const fixed = candidate(source,readFileSync(response,'utf8'))
+  const fixed = candidate(source,readFileSync(response,'utf8'),spec)
   atomic(sourcePath,fixed)
-  return {tool:'Tirion',field:'idempotencyKey'}
+  return {tool:'Tirion',file:spec.source}
 }

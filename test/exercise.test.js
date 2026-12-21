@@ -17,3 +17,21 @@ test('an order-based key hides valid partial refunds and fails verification', t=
   writeFileSync(join(dir,'test/refund.test.js'),'')
   assert.throws(()=>checks(dir,'after'),/Test suite changed/)
 })
+
+for (const [name,baseline] of [['receipt',3], ['decision',4]]) {
+  test(name+' injects a specific regression and rejects unapproved expressions',async t=>{
+    const {scenario} = await import('../scenarios.js')
+    const {candidate} = await import('../repair.js')
+    const spec = scenario(name)
+    const dir = mkdtempSync('.exercise-')
+    t.after(()=>rmSync(dir,{recursive:true,force:true}))
+    scout(dir,spec)
+    assert.equal(checks(dir,'before',spec).passed,baseline)
+    const source = readFileSync(join(dir,'broken.js'),'utf8')
+    assert.throws(()=>candidate(source,'process.exit()',spec),/Rejected/)
+    const fixed = candidate(source,spec.target,spec)
+    assert.equal(fixed,readFileSync(spec.source,'utf8'))
+    writeFileSync(join(dir,spec.source),fixed)
+    assert.equal(checks(dir,'after',spec).passed,spec.tests)
+  })
+}

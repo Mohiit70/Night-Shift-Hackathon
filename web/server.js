@@ -11,7 +11,7 @@ function listRuns() {
     .filter(dir=>existsSync(dir+'/events.jsonl'))
     .map(dir=>{
       const summary = summarize(dir)
-      const evidence = ['before.tap','repair.txt','after.tap'].flatMap(file=>{
+      const evidence = ['before.tap','repair.txt','rejected.json','retry.txt','after.tap'].flatMap(file=>{
         const path = dir+'/'+file
         return existsSync(path) ? [file+'\n'+readFileSync(path,'utf8')] : []
       }).join('\n')

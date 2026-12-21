@@ -44,6 +44,14 @@ export function markdown(summary) {
   const { id, before, after, status } = summary;
 
   let report = `# ASTRA morning report · ${id}\n\n`;
+  const scenario = summary.events.find(e => e.stage==='scout' && e.result)?.result.title
+  if (scenario) report += scenario+'\n\n'
+  const rejected = summary.events.find(e=>e.stage==='retry' && e.status==='started')
+  if (rejected) {
+    report += '## First proposal rejected\n'
+    for (const failure of rejected.result.failures) report += '- '+failure+'\n'
+    report += '\n'
+  }
   report += `## Regression checks\n`;
   if (before) {
     report += `- Before: ${before.tests} tests (${before.pass} passed, ${before.fail} failed)\n`;

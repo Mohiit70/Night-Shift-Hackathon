@@ -4,7 +4,7 @@ const statusLine = get('status')
 const download = get('download')
 const labels = {
   scout:'Inject fault', reproduce:'Reproduce failure', diagnose:'Investigate',
-  repair:'Tirion repair', verify:'Verify payment ledger', brief:'Prepare handoff', gate:'SonarQube Cloud'
+  repair:'Tirion repair', retry:'Tirion retry', verify:'Run regression tests', brief:'Prepare handoff', gate:'SonarQube Cloud'
 }
 const dashboard = 'https://sonarcloud.io/dashboard?id=Mohiit70_Night-Shift-Hackathon'
 
@@ -78,6 +78,7 @@ function render(data) {
   statusLine.textContent = data ? '' : 'No runs yet. Start with npm run shift -- demo'
   download.hidden = !data
   if (!data) return
+  document.querySelector('h1').textContent = data.events.find(e=>e.stage==='scout' && e.result)?.result.title || 'Lost receipt recovery'
   get('result').dataset.state = data.status
   get('result').textContent = {verified:'Verified',failed:'Failed',incomplete:'Incomplete'}[data.status]
   get('stamp').textContent = new Date(data.started).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'})+' UTC'

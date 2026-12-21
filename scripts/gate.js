@@ -21,13 +21,13 @@ export async function verifyRevision(sha) {
   }
 }
 
-export async function checkCandidate(dir,sha) {
+export async function checkCandidate(dir,sha,file='nova/refund.js') {
   const result = await verifyRevision(sha)
-  const url = 'https://api.github.com/repos/Mohiit70/Night-Shift-Hackathon/contents/nova/refund.js?ref='+sha
+  const url = 'https://api.github.com/repos/Mohiit70/Night-Shift-Hackathon/contents/'+file+'?ref='+sha
   const reply = await fetch(url,{signal:AbortSignal.timeout(20000)})
   if (!reply.ok) throw new Error('Unable to read approved source')
   const approved = Buffer.from((await reply.json()).content,'base64')
-  if (!approved.equals(readFileSync(dir+'/nova/refund.js')))
+  if (!approved.equals(readFileSync(dir+'/'+file)))
     throw new Error('Candidate differs from the revision checked by SonarQube')
   return result
 }
