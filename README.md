@@ -83,7 +83,7 @@ fault. An empty second argument means local verification only.
    tests and a complete suite.
 2. An Omega investigator receives the failing assertions and contract.
    Tirion receives its diagnosis, the source, and an allowlist of edits.
-   The worker accepts one property or expression. Arbitrary model-generated
+   Tirion selects an option by letter or supplies the exact expression. The worker applies only the matching property or expression. Arbitrary model-generated
    programs cannot run.
 3. The verifier compares the tests to the original and runs a fresh process.
    A rejected assertion triggers **one** more Tirion attempt. The failed

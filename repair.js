@@ -8,14 +8,14 @@ export function candidate(source, answer, spec=scenarios.refund) {
   const marker = spec.broken
   if (!source.includes(marker)) throw new Error('Missing injection site')
   const patch = answer.trim().replace(/^```(?:js|javascript)?\s*/,'').replace(/```$/,'').trim()
-  if (spec.choices) {
-    const expression = patch.replaceAll('"',"'").replace(/;$/,'')
-    if (!spec.choices.includes(expression)) throw new Error('Rejected unexpected Tirion output')
-    return source.replace(marker,expression)
-  }
+  const selected = ['A','B','C'].indexOf(patch)
+  if (selected >= 0 && selected < spec.choices.length)
+    return source.replace(marker,spec.choices[selected])
+  const expression = patch.replaceAll('"',"'").replace(/;$/,'')
+  if (spec.choices.includes(expression)) return source.replace(marker,expression)
   // Only a single field selection can cross the model boundary.
   const match = /^idempotencyKey:\s*request\.(requestId|orderId),?$/.exec(patch)
-  if (!match)
+  if (spec!==scenarios.refund || !match)
     throw new Error('Rejected unexpected Tirion output')
   return source.replace(marker,'idempotencyKey: request.'+match[1]+',')
 }
@@ -31,8 +31,10 @@ export async function repair(dir,{diagnosis,retry=false}={},spec=scenarios.refun
   const failures = readFileSync(dir+'/before.tap','utf8').split('\n').filter(s=>s.startsWith('not ok'))
   const prompt = [
     'Investigator note: '+(diagnosis || 'Unavailable'),
-    spec.contract, spec.instruction,
-    'No tools or explanation.', ...failures, source
+    spec.contract, ...failures, source,
+    spec.instruction,
+    ...spec.choices.map((choice,index)=>'ABC'[index]+' = '+choice),
+    'Answer with only the letter of the selected replacement.'
   ].join('\n')
   const response = resolve(dir,retry ? 'retry.txt' : 'repair.txt')
   if (!existsSync(response)) {
@@ -48,5 +50,6 @@ export async function repair(dir,{diagnosis,retry=false}={},spec=scenarios.refun
   }
   const fixed = candidate(source,readFileSync(response,'utf8'),spec)
   atomic(sourcePath,fixed)
-  return {tool:'Tirion',file:spec.source}
+  const line = source.slice(0,source.indexOf(spec.broken)).split('\n').length
+  return {tool:'Tirion',file:spec.source,edit:fixed.split('\n')[line-1].trim()}
 }

@@ -71,6 +71,7 @@ export function markdown(summary) {
   report += '\n## Timeline (UTC)\n';
   for (const e of summary.events) {
     report += '- '+e.time+' · '+e.stage+' · '+e.status+'\n';
+    if (e.result?.edit) report += '\n    '+e.result.file+' → '+e.result.edit+'\n\n'
     if (e.result?.content) report += '\n    '+e.result.content.replaceAll('\n','\n    ')+'\n\n';
   }
   return report;

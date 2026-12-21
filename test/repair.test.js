@@ -23,3 +23,14 @@ test('long whitespace cannot hide unexpected text after a patch',()=>{
   const answer = 'idempotencyKey: request.requestId'+' '.repeat(100_000)+'extra'
   assert.throws(()=>candidate(source,answer),/Rejected/)
 })
+
+test('a model selection can only expand to an option from its own exercise',async()=>{
+  const {scenarios}=await import('../scenarios.js')
+  for(const spec of Object.values(scenarios)){
+    const answer='ABC'[spec.choices.indexOf(spec.target)]
+    assert.equal(candidate(spec.broken,answer,spec),spec.target)
+    for(const bad of ['D','A or B','A; run()','reply?.receipt?.id ?? reply?.id'])
+      assert.throws(()=>candidate(spec.broken,bad,spec),/Rejected/)
+  }
+  assert.throws(()=>candidate(scenarios.receipt.broken,scenarios.refund.target,scenarios.receipt),/Rejected/)
+})

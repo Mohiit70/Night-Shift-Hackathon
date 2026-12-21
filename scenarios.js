@@ -8,14 +8,15 @@ export const scenarios = {
     target:'idempotencyKey: request.requestId,', broken:'/* ASTRA_KEY */',
     expected:[1,2],
     contract:'One order may have multiple partial refunds. Each requestId is unique and stable across redelivery. The bank deduplicates on idempotencyKey.',
-    instruction:'Replace /* ASTRA_KEY */ with only the JavaScript property idempotencyKey: request.FIELD, where FIELD is requestId or orderId.'
+    instruction:'Choose the property that deduplicates a single refund without merging distinct refunds on one order.',
+    choices:['idempotencyKey: request.orderId,','idempotencyKey: request.requestId,']
   },
   receipt:{
     ...contracts, title:'Bank response migration', fault:'legacy receipt lookup',
     target:'reply?.receipt ?? reply', broken:'reply /* ASTRA_RECEIPT */',
     expected:[1,2],
     contract:'New bank responses put the transaction ID inside receipt. Legacy responses only have a top-level id. Prefer the nested object when provided.',
-    instruction:'Replace the marked receipt expression. Return only one expression from this list: reply, reply?.receipt, reply?.receipt ?? reply',
+    instruction:'Choose the expression for the receipt OBJECT, before reading its id. Support both schemas.',
     choices:['reply','reply?.receipt','reply?.receipt ?? reply']
   },
   decision:{
@@ -23,7 +24,7 @@ export const scenarios = {
     target:"typeof decision.approved !== 'boolean'", broken:"decision.approved == null /* ASTRA_TYPE */",
     expected:[4],
     contract:'The approval field in a model decision must be a JSON boolean. Reject strings and numbers, including truthy values.',
-    instruction:"Replace the marked invalidity predicate. Return only one expression: typeof decision.approved !== 'boolean' or decision.approved == null",
+    instruction:"Select the predicate that is true for every invalid approval type.",
     choices:["decision.approved == null","typeof decision.approved !== 'boolean'"]
   }
 }

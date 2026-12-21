@@ -15,6 +15,7 @@ function listRuns() {
         const path = dir+'/'+file
         return existsSync(path) ? [file+'\n'+readFileSync(path,'utf8')] : []
       }).join('\n')
+      const edit = summary.events.find(e=>e.stage==='repair' && e.result?.edit)?.result
       const cases = {}
       for (const phase of ['before','after']) {
         const path = dir+'/'+phase+'.tap'
@@ -22,7 +23,7 @@ function listRuns() {
         cases[phase] = Array.from(output.matchAll(/^(not )?ok (\d+) - (.+)$/gm),
           ([,failed,id,name])=>({id,name,passed:!failed}))
       }
-      return {...summary,evidence,cases,archived:!local}
+      return {...summary,evidence:edit ? edit.file+'\n'+edit.edit+'\n\n'+evidence : evidence,cases,archived:!local}
     }).sort((a,b)=>String(b.started).localeCompare(String(a.started)))
 }
 
