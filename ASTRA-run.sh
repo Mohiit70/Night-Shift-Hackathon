@@ -14,7 +14,7 @@ exec 9>"$base/lock"
 flock -n 9 || { echo 'An ASTRA launcher is already active'; exit 1; }
 cd "$base"
 download() {
-  if ! echo "$2  $1" | sha256sum -c --status 2>/dev/null; then
+  if [[ ! -f "$1" ]] || ! echo "$2  $1" | sha256sum -c --status 2>/dev/null; then
     curl -fL --retry 3 --proto '=https' "$3" -o "$1.partial"
     echo "$2  $1.partial" | sha256sum -c -
     mv "$1.partial" "$1"
@@ -41,6 +41,9 @@ npm run gate
 export HOME="$work/home"
 mkdir -p "$HOME/.tirion/config"
 cat > "$HOME/.tirion/config/user-settings.toml" <<'TOML'
+# The host controls sleep. Avoid interactive systemd-inhibit prompts on WSL.
+[session]
+prevent_idle_sleep = false
 [provider_profiles.llamacpp]
 base_url = "http://127.0.0.1:9931/v1"
 authentication = { primary = { source = "none" } }
