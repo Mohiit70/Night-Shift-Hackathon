@@ -74,7 +74,32 @@ function showStages(events) {
   get('gate').href = gate?.check?.startsWith('https://github.com/') ? gate.check : dashboard
 }
 
+function showBatch(data) {
+  const batch = data?.batch
+  get('night').hidden = !batch
+  if (!batch) return
+  const duration = new Date(Math.round(batch.hours*3600)*1000).toISOString().slice(11,19)
+  get('totals').textContent = duration+' · '+batch.approved+' approved · '+batch.blocked+' blocked'
+  for (const button of get('cycles').children) {
+    button.setAttribute('aria-pressed',String(button.value===data.id))
+  }
+}
+
+function cycleButton(item,index) {
+  const button=document.createElement('button')
+  button.textContent=String(index+1).padStart(2,'0')
+  button.value=item.id
+  button.title='Cycle '+(index+1)+' · '+item.events[1].result.title
+  button.setAttribute('aria-label',button.title)
+  button.addEventListener('click',()=>{
+    runs.value=item.id
+    selectRun()
+  })
+  return button
+}
+
 function render(data) {
+  showBatch(data)
   statusLine.textContent = data ? '' : 'No runs yet. Start with npm run shift -- demo'
   download.hidden = !data
   if (!data) return
@@ -103,6 +128,7 @@ async function refresh() {
     if (JSON.stringify(next)!==JSON.stringify(items) || statusLine.textContent) {
       const selected = runs.value
       items=next
+      get('cycles').replaceChildren(...items.filter(item=>item.batch).reverse().map(cycleButton))
       runs.replaceChildren(...items.map(item=>new Option(item.id,item.id)))
       if (items.some(item=>item.id===selected)) runs.value = selected
       selectRun()

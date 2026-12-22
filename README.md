@@ -143,8 +143,10 @@ any cycle was blocked. The smoke tests are separate from overnight proof.
 
 ## Inspect recorded runs
 
-For a quick tour, run `npm start` after installing dependencies. When there
-are no local run logs, the console labels the included records as archived.
+For a quick tour, run `npm start` after installing dependencies. The latest
+local run appears first when available. Select `night-1797945923740-12`
+for the final verified refund and use the numbered buttons to browse all
+13 cycles in chronological order. The console labels saved runs as archived.
 Choose `nova-02` for a verified repair or `nova-03` to see why the verifier
 rejected an order-level key. The `night-1797798965312-0` record covers one
 approved cycle of an interrupted batch. It does not document six hours.

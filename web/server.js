@@ -2,9 +2,19 @@ import {createServer} from 'node:http'
 import {existsSync,readFileSync,readdirSync} from 'node:fs'
 import {summarize,markdown} from '../report.js'
 
+import {audit} from '../scripts/audit.js'
+
+const batch=audit('runs/night-1797945923740.jsonl')
+const recorded=readRuns('runs').concat(readRuns('web/archive'))
+
 function listRuns() {
-  const local = existsSync('.astra') && readdirSync('.astra').some(id=>existsSync('.astra/'+id+'/events.jsonl'))
-  const root = local ? '.astra' : 'web/archive'
+  if (!existsSync('.astra')) return recorded
+  const current=readRuns('.astra')
+  const ids=new Set(current.map(run=>run.id))
+  return current.concat(recorded.filter(run=>!ids.has(run.id)))
+}
+
+function readRuns(root) {
   return readdirSync(root,{withFileTypes:true})
     .filter(entry=>entry.isDirectory() && /^[a-z0-9-]+$/i.test(entry.name))
     .map(({name})=>root+'/'+name)
@@ -23,7 +33,8 @@ function listRuns() {
         cases[phase] = Array.from(output.matchAll(/^(not )?ok (\d+) - (.+)$/gm),
           ([,failed,id,name])=>({id,name,passed:!failed}))
       }
-      return {...summary,evidence:edit ? edit.file+'\n'+edit.edit+'\n\n'+evidence : evidence,cases,archived:!local}
+      return {...summary,evidence:edit ? edit.file+'\n'+edit.edit+'\n\n'+evidence : evidence,cases,archived:root!=='.astra',
+        batch:root==='runs' ? batch : undefined}
     }).sort((a,b)=>String(b.started).localeCompare(String(a.started)))
 }
 
