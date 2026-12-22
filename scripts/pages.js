@@ -39,8 +39,12 @@ for (const [index,run] of runs.entries()) {
   writeFileSync('docs/reports/'+run.id+'.md',report)
   run.story=describe(run)
   run.report=true
+  run.reportText=report
   run.label='Cycle '+String(runs.length-index).padStart(2,'0')+' · '+run.events[1].result.title
 }
+const notes=readFileSync('runs/README.md','utf8').split('### What I would check first')[1]?.split('###')[0]
+const paragraphs=notes?.trim().split('\n\n').map(line=>line.replaceAll('**','').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1'))
+if (paragraphs?.length>=2) runs[0].guidance={first:paragraphs[0],risk:paragraphs[1]}
 runs[0].summary={before:passes('before'),after:passes('after'),total}
 
 const earlier=readRuns('web/archive').find(run=>run.id==='nova-03')

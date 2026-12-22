@@ -165,3 +165,12 @@ article span:nth-child(3){font:500 12px Plex,monospace;color:var(--mute)}
   article span:nth-child(3){grid-area:1/2}
   article span:last-child{grid-column:1/-1}
 }
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+#viewReport{font:550 14px Geist,sans-serif;color:var(--blue);border:1px solid #ced4df;background:white;border-radius:8px;padding:9px 14px;cursor:pointer}
+#viewReport:hover{border-color:currentColor}
+#reportPanel:not([hidden]){margin:0 0 16px}
+#reportPanel:not([open]){display:none}
+#reportPanel p{margin:5px 0;max-width:80ch;color:#444c5a}
+#reportPanel h3{margin:16px 0 6px;overflow-wrap:anywhere}
+#reportText{border-top:1px solid var(--line);margin:20px 0;padding-top:6px}
+#reportText p{white-space:pre-wrap;font-size:14px}

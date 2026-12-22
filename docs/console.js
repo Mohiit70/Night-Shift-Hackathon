@@ -151,8 +151,28 @@ function cycleButton(item,index) {
   return button
 }
 
+function showReport(data){
+  get('reportPanel').hidden=!data?.reportText
+  get('viewReport').hidden=!data?.reportText
+  if (!data?.reportText) return
+  const guidance=items[0].guidance
+  get('guidance').hidden=!guidance
+  if (guidance){
+    get('first').textContent=guidance.first
+    get('risk').textContent=guidance.risk
+  }
+  const lines=data.reportText.trim().split('\n').filter(Boolean)
+  get('reportText').replaceChildren(...lines.map(line=>{
+    const el=document.createElement(line.startsWith('#') ? 'h3' : 'p')
+    el.textContent=line.replace(/^#+ /,'')
+    return el
+  }))
+}
+get('viewReport').addEventListener('click',()=>jump(get('reportPanel')))
+
 function render(data) {
   showBatch(data)
+  showReport(data)
   statusLine.textContent = data ? '' : 'No runs yet. Start with npm run shift -- demo'
   download.hidden = !data
   if (!data) return
@@ -213,7 +233,8 @@ function jump(target) {
 
 function destinations() {
   const sections = [
-    ['Overnight report','handoff','summary archived shift'],
+    ['Shift overview','handoff','summary archived shift'],
+    ['View morning report','reportPanel','risk overnight report'],
     ['A fix we rejected','rejected','order id partial refunds'],
     ['Regression checks','tests','test results before after'],
     ['Agents and handoffs','timeline','omega workflow stages diagnosis'],

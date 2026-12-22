@@ -41,8 +41,19 @@
       <div class="meta"><span id="result"></span><span id="stamp"></span><span id="archive"></span><span id="elapsed"></span></div>
       <span id="status" role="status">Connecting…</span>
     </div>
-    <a hidden href="./runs.json" id="download" download="morning-report.md"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Morning report</a>
+    <div class="actions">
+      <button id="viewReport" hidden>View report</button>
+      <a hidden href="./runs.json" id="download" download="morning-report.md"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download report</a>
+    </div>
   </div>
+  <details class="panel" id="reportPanel" hidden>
+    <summary>Morning report</summary>
+    <div id="guidance" hidden>
+      <h3>What to check first</h3><p id="first"></p>
+      <h3>Remaining risk</h3><p id="risk"></p>
+    </div>
+    <div id="reportText"></div>
+  </details>
   <div class="story">
     <section id="broke" hidden>
       <h3>What broke</h3>
