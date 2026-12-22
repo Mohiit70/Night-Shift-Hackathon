@@ -1,20 +1,50 @@
-# ASTRA · Night Shift
+# ASTRA · Overnight refund reliability checks
 
-A refund goes through. The receipt times out. What happens when an AI support
-agent tries again?
+**A bank pays a ₹500 refund. The receipt times out. Should the agent try again?**
 
-ASTRA exercises that failure against Nova, a local commerce fixture. The
-independent check counts ledger entries, even if the caller only sees one
-successful response. No real money or customer data is involved.
+A blind retry could pay ₹1,000. Blocking every later refund on that order
+could deny a legitimate second request. ASTRA tests both cases and checks
+the simulated bank ledger to see how many payments actually went through.
 
-## Overnight result
+[Overnight report](runs/README.md) · [Event log](runs/night-1797945923740.jsonl) · [SonarQube check for the tested revision](https://github.com/Mohiit70/Night-Shift-Hackathon/runs/156636521591) · [MIT license](LICENSE)
 
-[13 approved cycles in 6h 03m 58s](runs/README.md) · [Timestamped log](runs/night-1797945923740.jsonl)
+| Unattended batch | Scheduled cycles | Test executions before → after | Blocked |
+| --- | --- | --- | --- |
+| 6h 03m 58s | 13 approved | 48/70 → 70/70 passing | 0 |
 
-On December 22, ASTRA ran three seeded regression scenarios on a 30-minute
-schedule. Across 13 runs, 22 failing test executions recovered. All 70
-post-repair checks passed. Open the [final refund report](runs/night-1797945923740-12/morning.md)
-to follow a duplicate payment failure through repair and verification.
+![ASTRA console showing cycle 13 of the December 22 run. The two failing refund tests pass after repair.](docs/overnight.png)
+
+## Inspect the results locally
+
+Use Node.js 24 and npm. The archived console and tests work without a model or API key.
+
+```sh
+git clone https://github.com/Mohiit70/Night-Shift-Hackathon.git
+cd Night-Shift-Hackathon
+npm ci
+npm test
+npm start
+```
+
+Open [localhost:3000](http://127.0.0.1:3000). Choose cycle 13 and expand **Repair evidence**.
+Compare it with `nova-03`, where using the order ID blocked a valid partial refund.
+The [final report](runs/night-1797945923740-12/morning.md) shows the accepted edit.
+
+## What the overnight run proves
+
+Every 30 minutes, ASTRA injected one of three known failures into a fresh copy of Nova,
+a local commerce simulator. The 70 test executions include repeated cases.
+No real customer data or funds were involved.
+
+| Failure | What the verifier checks | Example |
+| --- | --- | --- |
+| A refund receipt is lost | Retries of one request pay once. Different requests on one order can both succeed. | [Cycle 13](runs/night-1797945923740-12/morning.md) |
+| A bank changes its response format | Both nested and legacy receipts return the correct ID. | [Cycle 2](runs/night-1797945923740-1/morning.md) |
+| An AI returns `"false"` as text | Only an actual boolean can express the approval decision. | [Cycle 3](runs/night-1797945923740-2/morning.md) |
+
+Omega coordinates the workflow. Tirion selects a repair from a small set of allowed edits.
+The verifier reruns unchanged tests and compares the repaired file to one published revision
+that passed SonarQube Cloud. ASTRA saves its results inside the sandbox.
 
 ## Acceptance criteria
 
@@ -30,16 +60,16 @@ to follow a duplicate payment failure through repair and verification.
 Use Node.js 22.18+ and install the locked dependencies with `npm ci`.
 The workflow SDK is `@future-agi/omega-core`. The CLI is a separate package.
 
-This is a Night Shift hackathon project. Tirion with local
+Built by [Mohit Bisht](https://github.com/Mohiit70) for [Night Shift](https://www.wemakedevs.org/hackathons/nightshift). Tirion with local
 Qwen3 4B Instruct is the coding tool. Codex assists with architecture,
 environment setup, test design, integration, debugging and documentation.
 
-## Try it
+## Run a live repair
 
 Run the commands from the repository root on Linux or macOS. Node 24 is
 recommended. `npm test` needs no account, live model, or paid API.
 
-1. Run `npm ci && npm test`.
+1. Install dependencies and run the tests as shown above.
 2. For a live shift, install [Tirion CLI](https://www.tirioncode.com/docs/)
    and configure a Build model. This project was developed with Tirion
    0.5.0.983 and llama.cpp serving Qwen3 4B Instruct 2507 (Q4_K_M).
