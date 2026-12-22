@@ -77,12 +77,33 @@ function showStory({story,cases}){
   if(story.refund) get('money').textContent='Before: $'+story.refund+' refund could pay $'+story.refund*2+'. After: pays $'+story.refund+'.'
 }
 
+function comparison(record) {
+  get('rejected').hidden=!record
+  if (!record) return
+  const link=document.createElement('a')
+  link.href='#rejected'
+  link.textContent='A fix we rejected ↓'
+  link.addEventListener('click',event=>{
+    event.preventDefault()
+    jump(get('rejected'))
+  })
+  get('totals').append(link)
+  const date=new Date(record.date).toLocaleDateString('en-GB',{dateStyle:'medium',timeZone:'UTC'})
+  get('earlier').textContent=date+' · '+record.id+' · Separate from overnight batch'
+  get('proposal').textContent=record.rejected
+  get('acceptedCycle').textContent='Overnight · '+record.label
+  get('acceptedEdit').textContent=record.accepted
+  get('failedTest').textContent=record.test
+  get('passedTest').textContent=record.test
+}
+
 function showBatch(data) {
   const batch = data?.batch
   get('night').hidden = !batch
   const summary=items[0]?.summary
   const totals=get('totals')
   totals.hidden=!batch || !summary
+  get('rejected').hidden=true
   if (!batch) return
   if (summary){
     const minutes=Math.floor(batch.hours*60)
@@ -97,6 +118,7 @@ function showBatch(data) {
       stat.textContent=text
       return stat
     }))
+    comparison(items[0].comparison)
   }
   for (const button of get('cycles').children) {
     button.setAttribute('aria-pressed',String(button.value===data.id))
@@ -179,6 +201,7 @@ function jump(target) {
 function destinations() {
   const sections = [
     ['Overnight report','handoff','summary archived shift'],
+    ['A fix we rejected','rejected','order id partial refunds'],
     ['Regression checks','tests','test results before after'],
     ['Omega activity','timeline','workflow stages'],
     ['Repair evidence','evidence','tirion patch code diff'],

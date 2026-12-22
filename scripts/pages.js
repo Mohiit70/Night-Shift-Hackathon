@@ -1,5 +1,5 @@
 // Only export the audited, public batch. Never include the local .astra directory.
-import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
+import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {readRuns} from '../web/records.js'
 import {markdown} from '../report.js'
 
@@ -42,4 +42,17 @@ for (const [index,run] of runs.entries()) {
   run.label='Cycle '+String(runs.length-index).padStart(2,'0')+' · '+run.events[1].result.title
 }
 runs[0].summary={before:passes('before'),after:passes('after'),total}
+
+const earlier=readRuns('web/archive').find(run=>run.id==='nova-03')
+const failed=earlier?.cases.after.find(test=>!test.passed)
+const accepted=runs.find(run=>run.story?.fault===scenarios.refund.fault &&
+  run.cases.after.some(test=>test.name===failed?.name && test.passed))
+const proposal='web/archive/nova-03/repair.txt'
+if (earlier?.status==='failed' && failed && accepted && existsSync(proposal)){
+  runs[0].comparison={
+    date:earlier.started, id:earlier.id, test:failed.name,
+    rejected:readFileSync(proposal,'utf8').trim(),
+    accepted:accepted.story.edit, label:accepted.label
+  }
+}
 writeFileSync('docs/runs.json',JSON.stringify(runs)+'\n')

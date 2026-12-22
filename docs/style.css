@@ -143,3 +143,14 @@ output span{font-size:17px;color:var(--mute)}
   td{font-size:13px;padding:11px 2px}
   th{font-size:10px}
 }
+#totals a{margin-left:auto;color:var(--blue);text-underline-offset:4px}
+#totals span:last-of-type{color:var(--mute);font-weight:450}
+#rejected{margin-top:18px;padding-bottom:22px}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:20px;font-size:14px;line-height:1.6}
+.compare small{color:var(--mute);font-size:11px}
+.compare code{display:block;margin:10px 0;font-size:14px;overflow-wrap:anywhere}
+.compare b{display:inline-block;padding:2px 7px;font-size:12px;border-radius:5px;margin-right:5px}
+@media(max-width:720px){
+  .compare{grid-template-columns:1fr}
+  #totals a{grid-column:1/-1;margin:4px 0 0}
+}
