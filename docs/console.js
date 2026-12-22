@@ -36,21 +36,34 @@ function showTests(data) {
   }))
 }
 
+function handoff(event){
+  const {result,stage}=event
+  if (!result) return event.message || event.status
+  if (stage==='reproduce') return result.tests-result.passed+' failing checks for investigation'
+  if (stage==='verify') return result.passed+' of '+result.tests+' passed for briefing'
+  return result.content || result.edit || result.fault || result.title || result.field || event.status
+}
+
+function activity(event,started){
+  const roles={diagnose:'Omega agent',brief:'Omega agent',repair:'Tirion',retry:'Tirion'}
+  const row=document.createElement('article')
+  const name=document.createElement('b')
+  const elapsed=document.createElement('span')
+  const who=document.createElement('span')
+  const output=document.createElement('span')
+  name.textContent=labels[event.stage] || event.stage
+  who.textContent=roles[event.stage] || 'Omega workflow step'
+  const ms=Date.parse(event.time)-Date.parse(started)
+  if (ms>=0 && event.status!=='started') elapsed.textContent=ms<1000 ? ms+' ms' : (ms/1000).toFixed(1)+' s'
+  output.textContent=handoff(event)
+  row.append(name,who,elapsed,output)
+  return row
+}
+
 function showStages(events) {
-  const stages = new Map(events.map(event=>[event.stage,event]))
-  get('timeline').replaceChildren(...Array.from(stages.values(),event=>{
-    const line = document.createElement('article')
-    const time = document.createElement('time')
-    time.textContent=event.time.slice(11,19)
-    const completed = event.status==='started' ? undefined : event.status==='completed'
-    line.append(mark(completed,event.status),labels[event.stage] || event.stage,time)
-    return line
-  }))
-  get('notes').replaceChildren(...Array.from(stages.values()).filter(e=>e.result?.content||e.message).map(e=>{
-    const note = document.createElement('p')
-    note.textContent = e.result?.content || e.message
-    return note
-  }))
+  const stages=new Map(events.map(event=>[event.stage,event]))
+  const starts=new Map(events.filter(event=>event.status==='started').map(event=>[event.stage,event.time]))
+  get('timeline').replaceChildren(...Array.from(stages.values(),event=>activity(event,starts.get(event.stage))))
   const gate=stages.get('gate')
   get('approval').hidden=true
   if(gate?.status==='completed' && gate.result?.check?.startsWith('https://github.com/') && gate.result.sha){
@@ -203,9 +216,8 @@ function destinations() {
     ['Overnight report','handoff','summary archived shift'],
     ['A fix we rejected','rejected','order id partial refunds'],
     ['Regression checks','tests','test results before after'],
-    ['Omega activity','timeline','workflow stages'],
+    ['Agents and handoffs','timeline','omega workflow stages diagnosis'],
     ['Repair evidence','evidence','tirion patch code diff'],
-    ['Agent notes','notes','diagnosis'],
     ['SonarQube quality gate','gate','security']
   ].filter(([,id])=>!get(id).closest('[hidden]')).map(([title,id,keywords])=>({
     title,keywords,detail:'Jump to',open:()=>jump(get(id))
