@@ -76,9 +76,24 @@ function showStages(events) {
 function showBatch(data) {
   const batch = data?.batch
   get('night').hidden = !batch
+  const summary=items[0]?.summary
+  const totals=get('totals')
+  totals.hidden=!batch || !summary
   if (!batch) return
-  const duration = new Date(Math.round(batch.hours*3600)*1000).toISOString().slice(11,19)
-  get('totals').textContent = duration+' · '+batch.approved+' approved · '+batch.blocked+' blocked'
+  if (summary){
+    const minutes=Math.floor(batch.hours*60)
+    const stats=[
+      Math.floor(minutes/60)+'h '+String(minutes%60).padStart(2,'0')+'m unattended',
+      batch.approved+'/'+(batch.approved+batch.blocked)+' approved',
+      summary.before+' → '+summary.after+' of '+summary.total+' test executions',
+      'Simulated, no real money'
+    ]
+    totals.replaceChildren(...stats.map(text=>{
+      const stat=document.createElement('span')
+      stat.textContent=text
+      return stat
+    }))
+  }
   for (const button of get('cycles').children) {
     button.setAttribute('aria-pressed',String(button.value===data.id))
   }
@@ -102,7 +117,7 @@ function render(data) {
   statusLine.textContent = data ? '' : 'No runs yet. Start with npm run shift -- demo'
   download.hidden = !data
   if (!data) return
-  document.querySelector('h1').textContent = data.events.find(e=>e.stage==='scout' && e.result)?.result.title || 'Lost receipt recovery'
+  get('cycleTitle').textContent = data.events.find(e=>e.stage==='scout' && e.result)?.result.title || 'Lost receipt recovery'
   get('result').dataset.state = data.status
   get('result').textContent = {verified:'Verified',failed:'Failed',incomplete:'Incomplete'}[data.status]
   get('stamp').textContent = new Date(data.started).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'})+' UTC'
@@ -132,10 +147,6 @@ async function refresh() {
       items=next
       get('cycles').replaceChildren(...items.filter(item=>item.batch).reverse().map(cycleButton))
       runs.replaceChildren(...items.map(item=>new Option(item.label || item.id,item.id)))
-      if (items[0]?.report) {
-        get('overview').textContent=items[0].overview
-        get('handoff').hidden=false
-      }
       if (items.some(item=>item.id===selected)) runs.value = selected
       selectRun()
     }
@@ -183,7 +194,7 @@ function destinations() {
       open(){
         runs.value=item.id
         selectRun()
-        jump(document.querySelector('h1'))
+        jump(get('cycleTitle'))
       }
     }
   }))
@@ -238,7 +249,8 @@ dialog.addEventListener('click',event=>{
   if (event.target===dialog) dialog.close()
 })
 document.addEventListener('keydown',event=>{
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase()==='k'){
+  if ((event.key==='/' && !dialog.open && !event.target.matches('input,select,textarea')) ||
+      ((event.ctrlKey || event.metaKey) && event.key.toLowerCase()==='k')){
     event.preventDefault()
     if (!event.repeat) openSearch()
   }

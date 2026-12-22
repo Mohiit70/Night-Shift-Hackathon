@@ -10,9 +10,6 @@ if (batch.blocked || runs.length!==batch.approved ||
   throw new Error('Unexpected archive contents')
 const passes=phase=>runs.reduce((sum,run)=>sum+run[phase].pass,0)
 const total=runs.reduce((sum,run)=>sum+run.after.tests,0)
-const overview='Three simulated refund faults. Tests passed across all cycles increased from '+
-  passes('before')+' to '+passes('after')+' out of '+total+'.'
-
 mkdirSync('docs/reports',{recursive:true})
 for (const [index,run] of runs.entries()) {
   const report=markdown(run)
@@ -22,5 +19,5 @@ for (const [index,run] of runs.entries()) {
   run.report=true
   run.label='Cycle '+String(runs.length-index).padStart(2,'0')+' · '+run.events[1].result.title
 }
-runs[0].overview=overview
+runs[0].summary={before:passes('before'),after:passes('after'),total}
 writeFileSync('docs/runs.json',JSON.stringify(runs)+'\n')
