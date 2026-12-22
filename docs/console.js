@@ -8,23 +8,6 @@ const labels = {
 }
 const dashboard = 'https://sonarcloud.io/dashboard?id=Mohiit70_Night-Shift-Hackathon'
 
-function draw(parent,tag,attrs) {
-  const node = document.createElementNS('http://www.w3.org/2000/svg',tag)
-  for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value)
-  parent.append(node)
-}
-const orbit = get('orbit')
-for(let i=0;i<76;i++){
-  const angle = i*Math.PI/38
-  const x = 300+140*Math.cos(angle)
-  const y = 110+50*Math.sin(angle)
-  draw(orbit,'ellipse',{cx:x,cy:y,rx:74,ry:51,fill:'none',stroke:'white',
-    'stroke-opacity':0.53,'stroke-width':0.85,
-    transform:'rotate(-24 300 110) rotate('+i*2.37+' '+x+' '+y+')'})
-}
-for(const [x,y,r] of [[103,78,3],[181,49,1.7],[464,158,3],[86,180,1.4],[430,181,1.6],[510,70,1.5]])
-  draw(orbit,'circle',{cx:x,cy:y,r,fill:'white'})
-
 function mark(passed,label) {
   const el = document.createElement('span')
   const state = passed===undefined ? 'pending' : passed ? 'pass' : 'fail'
