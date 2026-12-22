@@ -1,18 +1,41 @@
-# ASTRA · Overnight refund reliability checks
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/astra-dark.svg">
+    <img src="assets/astra-light.svg" alt="ASTRA" width="260">
+  </picture>
+</h1>
 
-**A bank issues a US$50 refund. The receipt never arrives. Should the agent try again?**
+<p align="center"><strong>Can an agent retry a US$50 refund without paying US$100?</strong></p>
 
-A retry could bring the total payout to US$100. Blocking every later refund on that order
-could deny a legitimate second request. ASTRA tests both cases and checks
-the simulated bank ledger to see how many payments actually went through.
+<p align="center">
+  <a href="runs/README.md"><img alt="Unattended run of 6 hours 3 minutes 58 seconds" src="https://img.shields.io/badge/overnight-6h_03m_58s-2349ef"></a>
+  <a href="runs/night-1797945923740.jsonl"><img alt="13 of 13 cycles approved" src="https://img.shields.io/badge/cycles-13%2F13_approved-097455"></a>
+  <a href="https://github.com/Mohiit70/Night-Shift-Hackathon/runs/156636521591"><img alt="SonarQube gate passed on tested revision" src="https://img.shields.io/badge/SonarQube-passed_on_1da82d2-097455"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-51596b"></a>
+</p>
 
-[Explore the archived dashboard](https://mohiit70.github.io/Night-Shift-Hackathon/) · [Overnight report](runs/README.md) · [Event log](runs/night-1797945923740.jsonl) · [SonarQube check for the tested revision](https://github.com/Mohiit70/Night-Shift-Hackathon/runs/156636521591) · [MIT license](LICENSE)
+<p align="center">
+  <a href="https://mohiit70.github.io/Night-Shift-Hackathon/"><strong>Explore the dashboard ↗</strong></a> ·
+  <a href="runs/README.md">Overnight report</a> ·
+  <a href="runs/night-1797945923740.jsonl">Event log</a> ·
+  <a href="docs/overnight.png">Still image</a>
+</p>
 
-| Unattended batch | Scheduled cycles | Test executions before → after | Blocked |
-| --- | --- | --- | --- |
-| 6h 03m 58s | 13 approved | 48/70 → 70/70 passing | 0 |
+ASTRA tests an AI agent’s refund repairs in a simulated store. When the bank pays but the receipt gets lost, the agent has to recover the original payment and still allow a second, legitimate refund on the same order.
 
-![ASTRA console showing cycle 13 of the December 22 run. The two failing refund tests pass after repair.](docs/overnight.png)
+Across **13 unattended cycles**, the number of passing checks rose from **48/70 to 70/70**. Each cycle started with a fresh fault. The verifier checked the repair against unchanged tests and a SonarQube-approved revision.
+
+<p align="center">
+  <a href="https://mohiit70.github.io/Night-Shift-Hackathon/"><img src="assets/tour.gif" width="960" alt="Archived ASTRA dashboard showing cycle 13, searching for cycle 3, and opening the repair that rejects a quoted approval"></a>
+</p>
+
+## Try it in 30 seconds
+
+1. Open [cycle 13](https://mohiit70.github.io/Night-Shift-Hackathon/#night-1797945923740-12). Find the two failed checks that pass after repair.
+2. Press **Ctrl+K** or **⌘K**, or tap **Search**. Enter **3** to see what happens when an AI sends `"false"` as text.
+3. Expand **Repair evidence** to inspect the code change. Download **Morning report** for the timeline.
+
+The dashboard replays archived results. No installation or API key is needed.
 
 ## Inspect the results locally
 
