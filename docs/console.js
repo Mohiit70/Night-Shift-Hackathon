@@ -13,7 +13,6 @@ function draw(parent,tag,attrs) {
   for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value)
   parent.append(node)
 }
-for(let i=1;i<12;i++) draw(get('burst'),'use',{href:'#ray',transform:'rotate('+i*30+' 16 16)'})
 const orbit = get('orbit')
 for(let i=0;i<76;i++){
   const angle = i*Math.PI/38
@@ -146,4 +145,115 @@ async function refresh() {
   if (!items[0]?.report) setTimeout(refresh,4000)
 }
 runs.addEventListener('change',selectRun)
+
+const dialog = get('search')
+const query = get('query')
+const matches = get('matches')
+let active = 0
+
+function jump(target) {
+  const details = target.closest('details')
+  if (details) details.open = true
+  const focus = details?.querySelector('summary') || target
+  if (focus.tabIndex < 0) focus.tabIndex = -1
+  focus.focus({preventScroll:true})
+  focus.scrollIntoView({block:'center'})
+}
+
+function destinations() {
+  const sections = [
+    ['Overnight report','handoff','summary archived shift'],
+    ['Regression checks','tests','test results before after'],
+    ['Omega activity','timeline','workflow stages'],
+    ['Repair evidence','evidence','tirion patch code diff'],
+    ['Agent notes','notes','diagnosis'],
+    ['SonarQube quality gate','gate','security']
+  ].filter(([,id])=>!get(id).hidden).map(([title,id,keywords])=>({
+    title,keywords,detail:'Jump to',open:()=>jump(get(id))
+  }))
+  if (!download.hidden) sections.push({
+    title:'Download morning report',detail:'Markdown',open:()=>download.click()
+  })
+  return sections.concat(items.map(item=>{
+    const fault = item.events.find(e=>e.stage==='scout' && e.result)?.result.fault
+    return {
+      title:item.label || item.id,
+      keywords:[item.id,fault,...item.cases.before.map(test=>test.name)].join(' '),
+      detail:item.started ? item.started.slice(11,16)+' UTC' : item.status,
+      open(){
+        runs.value=item.id
+        selectRun()
+        jump(document.querySelector('h1'))
+      }
+    }
+  }))
+}
+
+function highlight(index) {
+  matches.children[active]?.setAttribute('aria-selected','false')
+  active=index
+  const option=matches.children[index]
+  option.setAttribute('aria-selected','true')
+  query.setAttribute('aria-activedescendant',option.id)
+  option.scrollIntoView({block:'nearest'})
+}
+
+function filterResults() {
+  const term=query.value.trim().toLowerCase()
+  const cycle=term.match(/^(?:cycle\s*)?(\d{1,2})$/)
+  const words=term.split(/\s+/)
+  const results=destinations().filter(entry=>{
+    if (cycle) return entry.title.startsWith('Cycle '+cycle[1].padStart(2,'0')+' ')
+    const text=[entry.title,entry.keywords,entry.detail].join(' ').toLowerCase()
+    return words.every(word=>text.includes(word))
+  })
+  matches.replaceChildren(...results.map((entry,index)=>{
+    const row=document.createElement('div')
+    row.setAttribute('role','option')
+    row.id='match-'+index
+    const detail=document.createElement('small')
+    detail.textContent=entry.detail
+    row.append(entry.title,detail)
+    row.addEventListener('click',()=>{
+      dialog.close()
+      entry.open()
+    })
+    return row
+  }))
+  query.removeAttribute('aria-activedescendant')
+  if(results.length) highlight(0)
+  get('hint').textContent=results.length ? '↑ ↓  Navigate     Enter  Select' : 'No matches. Try “cycle 13” or “repair”.'
+}
+
+function openSearch(){
+  query.value=''
+  if (!dialog.open) dialog.showModal()
+  query.focus()
+  filterResults()
+}
+if (/Mac|iPhone|iPad/.test(navigator.platform)) document.querySelector('#find kbd').textContent='⌘ K'
+get('find').addEventListener('click',openSearch)
+get('dismiss').addEventListener('click',()=>dialog.close())
+dialog.addEventListener('click',event=>{
+  if (event.target===dialog) dialog.close()
+})
+document.addEventListener('keydown',event=>{
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase()==='k'){
+    event.preventDefault()
+    if (!event.repeat) openSearch()
+  }
+})
+query.addEventListener('input',filterResults)
+query.addEventListener('keydown',event=>{
+  const size=matches.childElementCount
+  if (!size || event.isComposing) return
+  if (event.key==='Enter') {
+    event.preventDefault()
+    matches.children[active].click()
+  }
+  if (event.key==='ArrowDown' || event.key==='ArrowUp'){
+    event.preventDefault()
+    highlight((active+(event.key==='ArrowDown'?1:-1)+size)%size)
+  }
+})
 await refresh()

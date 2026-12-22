@@ -20,6 +20,7 @@ createServer((req,res)=>{
     res.end(body)
   }
   try {
+    if (req.url==='/astra.svg') return send('image/svg+xml',readFileSync('docs/astra.svg'))
     if (req.url==='/style.css') return send('text/css',readFileSync('docs/style.css'))
     if (['/fonts/geist.woff2','/fonts/plex.woff2'].includes(req.url)) {
       res.setHeader('Content-Type','font/woff2')
