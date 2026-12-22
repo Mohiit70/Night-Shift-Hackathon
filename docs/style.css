@@ -1,5 +1,5 @@
-@font-face{font-family:Geist;src:url('/fonts/geist.woff2');font-weight:100 900;font-display:swap}
-@font-face{font-family:Plex;src:url('/fonts/plex.woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Geist;src:url('./fonts/geist.woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Plex;src:url('./fonts/plex.woff2');font-weight:500;font-display:swap}
 :root{--ink:#161923;--line:#e0e2e7;--mute:#626977;--blue:#2349ef;--green:#097455;--red:#bd4230}
 *{box-sizing:border-box}
 body{margin:0;background:#f6f7f9;color:var(--ink);font:15px Geist,Arial,sans-serif;-webkit-font-smoothing:antialiased}
@@ -83,3 +83,10 @@ main{padding-bottom:36px}
   #totals{display:block;margin:6px 0 0}
   #cycles{display:grid;grid-template-columns:repeat(7,1fr);width:100%}
 }
+
+#handoff:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:20px}
+#handoff strong{font-size:17px;letter-spacing:-.02em}
+#overview{font-size:14px;margin:4px 0 0}
+.links{display:flex;flex-wrap:wrap;gap:14px}
+.links a{font-size:14px;font-weight:550;color:var(--blue);text-underline-offset:4px}
+#handoff:not([hidden])+.title{margin-top:25px}

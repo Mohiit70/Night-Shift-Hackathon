@@ -113,30 +113,37 @@ function render(data) {
   showTests(data)
   showStages(data.events)
   get('evidence').textContent = data.evidence || 'Awaiting Tirion'
-  download.href = '/report/'+encodeURIComponent(data.id)
+  download.href = data.report ? './reports/'+data.id+'.md' : './report/'+encodeURIComponent(data.id)
+  download.download = data.id+'-morning.md'
 }
 
 let items = []
 function selectRun(){
-  render(items.find(item=>item.id===runs.value))
+  const item=items.find(entry=>entry.id===runs.value)
+  if (item?.report) history.replaceState(null,'','#'+item.id)
+  render(item)
 }
 async function refresh() {
   try {
-    const response = await fetch('/runs')
+    const response = await fetch('./runs.json')
     if (!response.ok) throw new Error('Could not read runs')
     const next = await response.json()
     if (JSON.stringify(next)!==JSON.stringify(items) || statusLine.textContent) {
-      const selected = runs.value
+      const selected = runs.value || location.hash.slice(1)
       items=next
       get('cycles').replaceChildren(...items.filter(item=>item.batch).reverse().map(cycleButton))
-      runs.replaceChildren(...items.map(item=>new Option(item.id,item.id)))
+      runs.replaceChildren(...items.map(item=>new Option(item.label || item.id,item.id)))
+      if (items[0]?.report) {
+        get('overview').textContent=items[0].overview
+        get('handoff').hidden=false
+      }
       if (items.some(item=>item.id===selected)) runs.value = selected
       selectRun()
     }
   } catch {
     statusLine.textContent = 'Connection lost · reconnecting'
   }
-  setTimeout(refresh,4000)
+  if (!items[0]?.report) setTimeout(refresh,4000)
 }
 runs.addEventListener('change',selectRun)
 await refresh()

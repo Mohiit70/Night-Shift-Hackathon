@@ -181,7 +181,7 @@ Choose `nova-02` for a verified repair or `nova-03` to see why the verifier
 rejected an order-level key. The `night-1797798965312-0` record covers one
 approved cycle of an interrupted batch. It does not document six hours.
 Download the selected Markdown report or expand Repair evidence for raw TAP.
-Geist and IBM Plex Mono are served locally with licenses in `web/fonts`.
+Geist and IBM Plex Mono are served locally with licenses in `docs/fonts`.
 Codex also contributed the console redesign and browser verification.
 
 ## Coverage
