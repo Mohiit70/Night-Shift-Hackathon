@@ -1,8 +1,8 @@
 # ASTRA · Overnight refund reliability checks
 
-**A bank pays a ₹500 refund. The receipt times out. Should the agent try again?**
+**A bank issues a US$50 refund. The receipt never arrives. Should the agent try again?**
 
-A blind retry could pay ₹1,000. Blocking every later refund on that order
+A retry could bring the total payout to US$100. Blocking every later refund on that order
 could deny a legitimate second request. ASTRA tests both cases and checks
 the simulated bank ledger to see how many payments actually went through.
 
