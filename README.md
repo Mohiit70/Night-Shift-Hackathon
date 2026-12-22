@@ -6,7 +6,7 @@ A retry could bring the total payout to US$100. Blocking every later refund on t
 could deny a legitimate second request. ASTRA tests both cases and checks
 the simulated bank ledger to see how many payments actually went through.
 
-[Overnight report](runs/README.md) · [Event log](runs/night-1797945923740.jsonl) · [SonarQube check for the tested revision](https://github.com/Mohiit70/Night-Shift-Hackathon/runs/156636521591) · [MIT license](LICENSE)
+[Explore the archived dashboard](https://mohiit70.github.io/Night-Shift-Hackathon/) · [Overnight report](runs/README.md) · [Event log](runs/night-1797945923740.jsonl) · [SonarQube check for the tested revision](https://github.com/Mohiit70/Night-Shift-Hackathon/runs/156636521591) · [MIT license](LICENSE)
 
 | Unattended batch | Scheduled cycles | Test executions before → after | Blocked |
 | --- | --- | --- | --- |
