@@ -84,7 +84,7 @@ Use Node.js 22.18+ and install the locked dependencies with `npm ci`.
 The workflow SDK is `@future-agi/omega-core`. The CLI is a separate package.
 
 Built by [Mohit Bisht](https://github.com/Mohiit70) for [Night Shift](https://www.wemakedevs.org/hackathons/nightshift). Tirion with local
-Qwen3 4B Instruct is the coding tool. Codex assists with architecture,
+Qwen3 4B Instruct is the coding tool. I used ChatGPT to brainstorm the project idea. Codex assists with architecture,
 environment setup, test design, integration, debugging and documentation.
 
 ## Run a live repair

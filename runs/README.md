@@ -4,6 +4,16 @@
 
 13:25:23 to 19:29:21 UTC · [Batch log](night-1797945923740.jsonl) · [Tested commit](https://github.com/Mohiit70/Night-Shift-Hackathon/commit/1da82d2a5e2a42fc2015f24ac94ee6a6192601a6) · [SonarQube check](https://github.com/Mohiit70/Night-Shift-Hackathon/runs/156636521591)
 
+[Open the shift dashboard](https://mohiit70.github.io/Night-Shift-Hackathon/) · [Read the final agent handoff](night-1797945923740-12/morning.md)
+
+### What I would check first
+
+**22 test executions failed before repair.** In [cycle 13](night-1797945923740-12/before.tap), both a missing receipt and simultaneous deliveries exposed a duplicate payment risk. Tirion chose the refund request ID as the bank's retry key. The [rerun](night-1797945923740-12/after.tap) passed both checks and still allowed two separate refunds on one order.
+
+**One risk remains.** These were seeded faults in a simulator. Before connecting a real payment provider, I would repeat the lost-receipt test in its sandbox and reconcile the provider's ledger. No real payments or deployments happened during this shift.
+
+### Cycle history
+
 Every half hour ASTRA injected one of three known faults in a fresh Nova sandbox.
 Tirion selected a bounded repair. The verifier reran the tests and compared
 the repaired file with the same Sonar-approved revision each time.
