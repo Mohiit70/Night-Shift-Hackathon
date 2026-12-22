@@ -3,6 +3,27 @@ import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {readRuns} from '../web/records.js'
 import {markdown} from '../report.js'
 
+import {scenarios} from '../scenarios.js'
+
+function describe(run){
+  const fault=run.events.find(event=>event.stage==='scout' && event.result)?.result.fault
+  const spec=Object.values(scenarios).find(entry=>entry.fault===fault)
+  const change=run.events.findLast(event=>event.result?.edit)?.result
+  if (!spec || change?.file!==spec.source || !change.edit.includes(spec.target)) return
+  const {choices,target}=spec
+  const broken=change.edit.replace(target,spec.broken)
+  const story={fault,file:change.file,broken,edit:change.edit,choices,selected:target}
+  if (spec===scenarios.refund) {
+    const tap=readFileSync('runs/'+run.id+'/before.tap','utf8').split('  ...')[0]
+    const fixture=readFileSync(spec.suite,'utf8')
+    const cents=fixture.match(/^const first = .*cents:(\d+)/m)?.[1]
+    if (cents && tap.includes('not ok 1 - a lost receipt must not cause a second payment') &&
+        tap.includes('expected: 1') && tap.includes('actual: 2') && run.cases.after[0]?.passed)
+      story.refund=Number(cents)/100
+  }
+  return story
+}
+
 const runs=readRuns('runs')
 const {batch}=runs[0]
 if (batch.blocked || runs.length!==batch.approved ||
@@ -16,6 +37,7 @@ for (const [index,run] of runs.entries()) {
   if (report!==readFileSync('runs/'+run.id+'/morning.md','utf8'))
     throw new Error('Report mismatch for '+run.id)
   writeFileSync('docs/reports/'+run.id+'.md',report)
+  run.story=describe(run)
   run.report=true
   run.label='Cycle '+String(runs.length-index).padStart(2,'0')+' · '+run.events[1].result.title
 }

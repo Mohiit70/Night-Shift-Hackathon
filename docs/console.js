@@ -6,7 +6,7 @@ const labels = {
   scout:'Inject fault', reproduce:'Reproduce failure', diagnose:'Investigate',
   repair:'Tirion repair', retry:'Tirion retry', verify:'Run regression tests', brief:'Prepare handoff', gate:'SonarQube Cloud'
 }
-const dashboard = 'https://sonarcloud.io/dashboard?id=Mohiit70_Night-Shift-Hackathon'
+
 
 function mark(passed,label) {
   const el = document.createElement('span')
@@ -51,9 +51,30 @@ function showStages(events) {
     note.textContent = e.result?.content || e.message
     return note
   }))
-  const gate = stages.get('gate')?.result
-  get('gate').textContent = gate?.check ? 'Gate passed' : 'SonarQube'
-  get('gate').href = gate?.check?.startsWith('https://github.com/') ? gate.check : dashboard
+  const gate=stages.get('gate')
+  get('approval').hidden=true
+  if(gate?.status==='completed' && gate.result?.check?.startsWith('https://github.com/') && gate.result.sha){
+    get('gate').textContent='SonarQube passed ↗'
+    get('gate').href=gate.result.check
+    get('revision').textContent=gate.result.sha.slice(0,8)
+    get('approval').hidden=false
+  }
+}
+
+function showStory({story,cases}){
+  get('broke').hidden=!story
+  get('changed').hidden=!story
+  get('money').hidden=!story?.refund
+  if (!story) return
+  for(const key of ['fault','file','broken','edit']) get(key).textContent=story[key]
+  get('failures').replaceChildren(...cases.before.filter(test=>!test.passed).map(test=>{
+    const line=document.createElement('li')
+    line.textContent=test.name
+    return line
+  }))
+  const other=story.choices.filter(choice=>choice!==story.selected)
+  get('choices').textContent='Tirion chose this from '+story.choices.length+' allowed edits. Other options: '+other.join(' or ')
+  if(story.refund) get('money').textContent='Before: $'+story.refund+' refund could pay $'+story.refund*2+'. After: pays $'+story.refund+'.'
 }
 
 function showBatch(data) {
@@ -107,6 +128,7 @@ function render(data) {
   get('archive').textContent = data.archived ? 'Archived run' : ''
   const seconds = Math.round((Date.parse(data.ended)-Date.parse(data.started))/1000)
   get('elapsed').textContent = Number.isFinite(seconds) ? Math.floor(seconds/60)+'m '+seconds%60+'s' : '—'
+  showStory(data)
   showTests(data)
   showStages(data.events)
   get('evidence').textContent = data.evidence || 'Awaiting Tirion'
@@ -162,7 +184,7 @@ function destinations() {
     ['Repair evidence','evidence','tirion patch code diff'],
     ['Agent notes','notes','diagnosis'],
     ['SonarQube quality gate','gate','security']
-  ].filter(([,id])=>!get(id).hidden).map(([title,id,keywords])=>({
+  ].filter(([,id])=>!get(id).closest('[hidden]')).map(([title,id,keywords])=>({
     title,keywords,detail:'Jump to',open:()=>jump(get(id))
   }))
   if (!download.hidden) sections.push({

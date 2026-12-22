@@ -38,17 +38,33 @@
   <div class="title">
     <div>
       <h2 id="cycleTitle"></h2>
-      <div class="meta"><span id="result"></span><span id="stamp"></span><span id="archive"></span></div>
+      <div class="meta"><span id="result"></span><span id="stamp"></span><span id="archive"></span><span id="elapsed"></span></div>
       <span id="status" role="status">Connecting…</span>
     </div>
     <a hidden href="./runs.json" id="download" download="morning-report.md"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Morning report</a>
   </div>
-  <section class="score" aria-label="Tests passed">
-    <div class="metric"><small>Before repair</small><output id="beforeCount">—</output></div>
-    <svg aria-hidden="true" class="arrow" viewBox="0 0 48 32"><path d="M2 16h42M30 2l14 14-14 14"/></svg>
-    <div class="metric"><small>After repair</small><output id="afterCount">—</output></div>
-    <div class="extra"><small>Elapsed</small><div id="elapsed">—</div><a id="gate" href="https://sonarcloud.io/dashboard?id=Mohiit70_Night-Shift-Hackathon">SonarQube</a></div>
-  </section>
+  <div class="story">
+    <section id="broke" hidden>
+      <h3>What broke</h3>
+      <b id="fault"></b><ul id="failures"></ul>
+    </section>
+    <section id="changed" hidden>
+      <h3>Tirion changed</h3>
+      <code id="file"></code>
+      <div class="diff"><code id="broken"></code><code id="edit"></code></div>
+      <div id="choices"></div>
+    </section>
+    <section class="score">
+      <h3>Tests proved</h3>
+      <div class="counts"><output id="beforeCount"></output> → <output id="afterCount"></output></div>
+      <div id="money" hidden></div>
+    </section>
+    <section id="approval" hidden>
+      <h3>Gate</h3>
+      <a id="gate"></a>
+      <code id="revision"></code>
+    </section>
+  </div>
   <div class="grid">
     <section class="panel">
       <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 7 2 2 4-5M12 7h9M3 17l2 2 4-5m3 3h9"/></svg>Regression checks</h2>

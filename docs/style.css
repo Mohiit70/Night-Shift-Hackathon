@@ -5,7 +5,7 @@
 body{margin:0;background:#f6f7f9;color:var(--ink);font:15px Geist,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 nav,main{width:min(1160px,90%);margin:auto}
 header{border-bottom:1px solid var(--line);background:white}
-nav,.title,.meta,.eyebrow,h2,article,.score,#download:not([hidden]){display:flex;align-items:center}
+nav,.title,.meta,.eyebrow,h2,article,#download:not([hidden]){display:flex;align-items:center}
 nav{height:74px;gap:12px}
 strong{font-size:21px;letter-spacing:.04em;font-weight:780}
 .slash{color:#c8cbd3;font-size:22px;margin:0 5px}
@@ -26,15 +26,6 @@ h1{margin:10px 0 14px;font-size:clamp(36px,4vw,54px);font-weight:590;letter-spac
 #download{gap:9px;padding:12px 17px;border-radius:8px;background:var(--ink);color:white;font-weight:510;text-decoration:none;font-size:14px}
 #download:hover{background:#333b52}
 h2 svg,#download svg,.arrow{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.score{background:white;border:1px solid var(--line);padding:22px 4%;gap:5%;border-radius:13px}
-.metric{display:grid;gap:10px}
-.score small{color:var(--mute)}
-output{font-weight:480;letter-spacing:-.065em;font-size:clamp(32px,3vw,44px);line-height:1.05;white-space:nowrap}
-output span{opacity:.67;font-size:.65em;letter-spacing:-.03em}
-.arrow{width:40px;height:32px;opacity:.72;margin-top:25px;stroke-width:2.2}
-.extra{border-left:1px solid var(--line);padding-left:4%}
-#elapsed{font-size:26px;letter-spacing:-.035em;font-weight:530;margin:7px 0}
-#gate{color:var(--blue);font-size:13px;text-underline-offset:4px}
 .grid{display:grid;grid-template-columns:1.32fr 1fr;gap:20px;margin-top:22px}
 .panel{background:white;border:1px solid var(--line);border-radius:13px;padding:0 25px 12px;min-width:0}
 h2{gap:10px;font-weight:580;font-size:19px;letter-spacing:-.03em;margin:0;padding:22px 0 17px}
@@ -62,10 +53,6 @@ main{padding-bottom:36px}
   nav{height:64px;gap:7px}select{margin-left:auto;padding:8px 5px;font-size:11px}
   .title{align-items:flex-start;flex-direction:column;margin:25px 0 18px;gap:15px}
   .eyebrow,small{font-size:10px}.meta{gap:8px;font-size:12px}
-  .score{flex-wrap:wrap;justify-content:space-between;padding:22px 6%;gap:16px 6px}
-  .extra{padding:12px 0 0;border:0;border-top:1px solid var(--line);width:100%;display:flex;align-items:center;gap:8px}
-  #elapsed{margin:0;font-size:16px}#gate{margin-left:auto;font-size:11px}
-  .arrow{width:26px}output{font-size:39px}.panel,details.panel{padding-inline:15px}
   td{font-size:13px;padding:11px 2px}th{font-size:10px}th:not(:first-child){width:17%}
   .grid{gap:14px;margin-top:14px}#download{padding:9px 13px}
 }
@@ -122,4 +109,37 @@ h1{margin:0;font-size:clamp(30px,3vw,42px);font-weight:650}
   #cycles{display:grid;grid-template-columns:repeat(7,1fr)}
   #cycles button{padding:9px 1px}
   #handoff p{font-size:14px}
+}
+
+.story{display:grid;grid-template-columns:1fr 1.55fr 1fr .84fr;background:white;border:1px solid var(--line);border-radius:14px}
+.story section{min-width:0;padding:21px 18px 24px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.story section+section{border-left:1px solid var(--line)}
+h3{font-size:16px;font-weight:620;letter-spacing:-.02em;margin:0 0 14px}
+#fault{display:block;font-weight:550}
+#fault:first-letter,#failures li:first-letter{text-transform:uppercase}
+#failures{margin:10px 0 0;padding-left:17px;color:#4a5364}
+#failures li+li{margin-top:5px}
+#failures li::marker{color:var(--red)}
+code{font:500 12px/1.6 Plex,monospace}
+#file,#revision{display:block;color:var(--mute)}
+.diff{margin:7px 0 10px}
+.diff code{display:block;padding:6px 9px}
+#broken{background:#fff0ed;color:#922c1e}
+#edit{background:#e5f6ef;color:#066345}
+#broken:before{content:"− "}
+#edit:before{content:"+ "}
+#choices,#money{color:#51596b;font-size:13px}
+.counts{font-size:21px;white-space:nowrap;margin-bottom:12px}
+output{font-size:26px;font-weight:620;letter-spacing:-.055em}
+output span{font-size:17px;color:var(--mute)}
+#gate{color:var(--blue);font-weight:550;text-underline-offset:4px}
+#revision{margin-top:10px}
+@media(max-width:1100px){.story{grid-template-columns:1fr 1fr}.story section{border-bottom:1px solid var(--line)}}
+@media(max-width:720px){
+  .story{grid-template-columns:1fr}
+  .story section+section{border-left:none}
+  .story section{padding:16px}
+  h3{margin-bottom:8px}
+  td{font-size:13px;padding:11px 2px}
+  th{font-size:10px}
 }
