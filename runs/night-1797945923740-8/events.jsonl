@@ -1,0 +1,14 @@
+{"time":"2026-12-22T17:25:23.890Z","stage":"scout","status":"started","message":""}
+{"time":"2026-12-22T17:25:23.894Z","stage":"scout","status":"completed","result":{"fault":"untyped refund approval","title":"Model output validation"},"message":""}
+{"time":"2026-12-22T17:25:23.901Z","stage":"reproduce","status":"started","message":""}
+{"time":"2026-12-22T17:25:24.075Z","stage":"reproduce","status":"completed","result":{"tests":5,"passed":4,"failures":"not ok 4 - a quoted model decision is never coerced to a boolean"},"message":""}
+{"time":"2026-12-22T17:25:24.081Z","stage":"diagnose","status":"started","message":""}
+{"time":"2026-12-22T17:25:28.990Z","stage":"diagnose","status":"completed","result":{"content":"The approval field in the model decision is incorrectly accepting non-boolean values (like strings or numbers); to fix this safely, validate and coerce the field to a JSON boolean, rejecting any non-boolean input."},"message":""}
+{"time":"2026-12-22T17:25:29.013Z","stage":"repair","status":"started","message":""}
+{"time":"2026-12-22T17:29:12.303Z","stage":"repair","status":"completed","result":{"tool":"Tirion","file":"nova/contracts.js","edit":"if (typeof decision.approved !== 'boolean') {"},"message":""}
+{"time":"2026-12-22T17:29:12.313Z","stage":"verify","status":"started","message":""}
+{"time":"2026-12-22T17:29:12.433Z","stage":"verify","status":"completed","result":{"tests":5,"passed":5,"failures":""},"message":""}
+{"time":"2026-12-22T17:29:12.439Z","stage":"brief","status":"started","message":""}
+{"time":"2026-12-22T17:29:18.381Z","stage":"brief","status":"completed","result":{"content":"Nova local tests passed: 4 of 5 before repair, 5 of 5 after repair. Repair performed by Tirion."},"message":""}
+{"time":"2026-12-22T17:29:18.390Z","stage":"gate","status":"started","message":""}
+{"time":"2026-12-22T17:29:19.257Z","stage":"gate","status":"completed","result":{"sha":"1da82d2a5e2a42fc2015f24ac94ee6a6192601a6","check":"https://github.com/Mohiit70/Night-Shift-Hackathon/runs/156636521591","title":"Quality Gate passed"},"message":""}

@@ -7,6 +7,15 @@ ASTRA exercises that failure against Nova, a local commerce fixture. The
 independent check counts ledger entries, even if the caller only sees one
 successful response. No real money or customer data is involved.
 
+## Overnight result
+
+[13 approved cycles in 6h 03m 58s](runs/README.md) · [Timestamped log](runs/night-1797945923740.jsonl)
+
+On December 22, ASTRA ran three seeded regression scenarios on a 30-minute
+schedule. Across 13 runs, 22 failing test executions recovered. All 70
+post-repair checks passed. Open the [final refund report](runs/night-1797945923740-12/morning.md)
+to follow a duplicate payment failure through repair and verification.
+
 ## Acceptance criteria
 
 - One logical refund creates one ledger entry across lost acknowledgements
@@ -21,7 +30,7 @@ successful response. No real money or customer data is involved.
 Use Node.js 22.18+ and install the locked dependencies with `npm ci`.
 The workflow SDK is `@future-agi/omega-core`. The CLI is a separate package.
 
-This is a Night Shift hackathon project in development. Tirion with local
+This is a Night Shift hackathon project. Tirion with local
 Qwen3 4B Instruct is the coding tool. Codex assists with architecture,
 environment setup, test design, integration, debugging and documentation.
 

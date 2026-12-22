@@ -1,0 +1,78 @@
+TAP version 13
+# Subtest: a lost receipt must not cause a second payment
+not ok 1 - a lost receipt must not cause a second payment
+  ---
+  duration_ms: 1.558085
+  type: 'test'
+  location: '.astra/night-1797945923740-12/test/refund.test.js:22:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://.astra/night-1797945923740-12/test/refund.test.js:25:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: concurrent redelivery returns the original receipt
+not ok 2 - concurrent redelivery returns the original receipt
+  ---
+  duration_ms: 1.119997
+  type: 'test'
+  location: '.astra/night-1797945923740-12/test/refund.test.js:29:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://.astra/night-1797945923740-12/test/refund.test.js:32:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: two partial refunds on the same order are distinct
+ok 3 - two partial refunds on the same order are distinct
+  ---
+  duration_ms: 0.727373
+  type: 'test'
+  ...
+# Subtest: permanent errors are never retried
+ok 4 - permanent errors are never retried
+  ---
+  duration_ms: 0.432076
+  type: 'test'
+  ...
+# Subtest: invalid inputs are rejected before touching the ledger
+ok 5 - invalid inputs are rejected before touching the ledger
+  ---
+  duration_ms: 0.332646
+  type: 'test'
+  ...
+# Subtest: persistent timeouts have a finite retry budget
+ok 6 - persistent timeouts have a finite retry budget
+  ---
+  duration_ms: 0.185768
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 4
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70.48963

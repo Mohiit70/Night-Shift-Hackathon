@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: a lost receipt must not cause a second payment
+ok 1 - a lost receipt must not cause a second payment
+  ---
+  duration_ms: 1.595924
+  type: 'test'
+  ...
+# Subtest: concurrent redelivery returns the original receipt
+ok 2 - concurrent redelivery returns the original receipt
+  ---
+  duration_ms: 0.264201
+  type: 'test'
+  ...
+# Subtest: two partial refunds on the same order are distinct
+ok 3 - two partial refunds on the same order are distinct
+  ---
+  duration_ms: 0.283874
+  type: 'test'
+  ...
+# Subtest: permanent errors are never retried
+ok 4 - permanent errors are never retried
+  ---
+  duration_ms: 0.550595
+  type: 'test'
+  ...
+# Subtest: invalid inputs are rejected before touching the ledger
+ok 5 - invalid inputs are rejected before touching the ledger
+  ---
+  duration_ms: 0.346343
+  type: 'test'
+  ...
+# Subtest: persistent timeouts have a finite retry budget
+ok 6 - persistent timeouts have a finite retry budget
+  ---
+  duration_ms: 0.255456
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 79.812452
