@@ -119,7 +119,7 @@ function landing(){
   ${comparison?`<section id="rejected"><div class="wrap split"><div><small>The fix we rejected</small><h2>A fix that passes the obvious test can still be wrong.</h2><p>Keying retries on the order stops the double payment, and also blocks a customer’s second, legitimate refund. ASTRA caught it with one test: “${value(comparison.test)}”.</p><a href="#report">Read the morning report ${arrow}</a></div>${comparisonCards(false)}</div></section>`:''}
   <section id="rules"><div class="wrap split"><div><small>Acceptance criteria</small><h2>What “fixed” has to mean.</h2><p>These were bounded fault exercises on a local commerce simulator. No workflow pushes, merges or moves money.</p></div><div class="card">${rules.map((rule,i)=>`<div class="line"><code>${pad(i+1)}</code>${rule}</div>`).join('')}</div></div></section>
   <section class="cta"><h2>Don’t take our word<br>for it. <em>Replay the night.</em></h2><p>Every cycle, test result and code change is in the console. No install, no API key.</p><div class="actions">${open}<a class="btn" href="${repo}">View the source ↗</a></div></section></main>
-  <footer class="wrap row">${brand}<span>Built by Mohit Bisht for Night Shift. MIT licensed.</span></footer>`
+  <footer class="wrap row">${brand}<span>Built by <a href="https://www.linkedin.com/in/mohit-bisht-22ab5b256/">Mohit Bisht</a> for <a href="#report">Night Shift</a>. <a href="${repo}/blob/main/LICENSE">MIT licensed</a>.</span></footer>`
 }
 const pages={overview:['layout-dashboard','Overview'],cycles:['list-checks','Cycles'],agents:['bot','Agents'],report:['file-text','Morning report']}
 const shortcut=/Mac|iPhone|iPad/.test(navigator.platform)?'⌘ K':'Ctrl K'
