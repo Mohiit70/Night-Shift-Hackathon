@@ -65,9 +65,22 @@ No real customer data or funds were involved.
 | A bank changes its response format | Both nested and legacy receipts return the correct ID. | [Cycle 2](runs/night-1797945923740-1/morning.md) |
 | An AI returns `"false"` as text | Only an actual boolean can express the approval decision. | [Cycle 3](runs/night-1797945923740-2/morning.md) |
 
-Omega coordinates the workflow. Tirion selects a repair from a small set of allowed edits.
-The verifier reruns unchanged tests and compares the repaired file to one published revision
-that passed SonarQube Cloud. ASTRA saves its results inside the sandbox.
+## Architecture
+
+The [Node.js scheduler](overnight.js) starts each cycle with a scenario, a fresh run ID
+and a pinned Git commit. [Omega](engine.js) coordinates the work and ASTRA saves
+each checkpoint to disk so the same run ID can resume after an interruption.
+
+![ASTRA overnight workflow. Scout reproduces a fault, the Investigator diagnoses it, Tirion selects an edit, the Verifier reruns the tests, the Briefer summarizes the results and the gate checks the repaired file against a SonarQube-approved commit.](assets/architecture.png)
+
+In [cycle 13](runs/night-1797945923740-12/morning.md), a lost receipt caused a duplicate
+payment. The Investigator read the failed checks and passed a diagnosis to the repair step.
+[Tirion](repair.js) chose `request.requestId` as the retry key. That lets the bank
+recognize a retry while still allowing a second refund on the same order.
+
+If a test rejects the edit, the [verifier](retry.js) sends the failed assertions back
+to Tirion for one more attempt. After the tests pass, the [gate](scripts/gate.js)
+compares the repaired file byte for byte with the version that passed SonarQube Cloud.
 
 ## Acceptance criteria
 
@@ -211,7 +224,7 @@ approved cycle of an interrupted batch. It does not document six hours.
 Download the selected Markdown report or expand Repair evidence for raw TAP.
 Geist, Instrument Serif and IBM Plex Mono are served locally with licenses in `docs/fonts`.
 The archived console uses Lucide icons and a GitHub mark from Simple Icons.
-Codex also contributed the console redesign and browser verification.
+Lovable provided visual references for the console redesign. Codex implemented the redesign and verified it in the browser. OpenAI image generation produced the architecture diagram.
 
 ## Coverage
 
