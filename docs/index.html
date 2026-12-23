@@ -4,102 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="./astra.svg" type="image/svg+xml">
-<title>ASTRA · Shift console</title>
-<link rel="stylesheet" href="./style.css">
+<title>ASTRA · Overnight refund reliability</title>
+<link rel="stylesheet" href="./archive.css">
+<script>
+  document.documentElement.dataset.theme='dark'
+  try { if(localStorage.getItem('astra-theme')==='light') document.documentElement.dataset.theme='light' } catch {}
+</script>
 </head>
 <body>
-<header><nav>
-  <img src="./astra.svg" width="34" height="34" alt="">
-  <strong>ASTRA</strong><span class="slash">/</span><span class="sub">Shift console</span>
-  <button id="find" aria-label="Search runs and sections" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k /">
-    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-    <span>Search</span><kbd>Ctrl K</kbd>
-  </button>
-  <label for="runs">Run</label>
-  <select id="runs" aria-label="Choose a run"></select>
-</nav></header>
+<div id="app" aria-live="off">Loading the archived shift…</div>
 <dialog id="search" aria-label="Search the shift">
   <div class="query">
-    <input id="query" role="combobox" aria-label="Search cycles, tests and sections" aria-controls="matches" aria-expanded="true" aria-autocomplete="list" placeholder="Search cycles, tests and sections…" autocomplete="off" autofocus>
+    <input id="query" role="combobox" aria-label="Search pages, cycles, agents or themes" aria-controls="matches" aria-expanded="true" aria-autocomplete="list" placeholder="Search pages, cycles, agents or themes…" autocomplete="off" autofocus>
     <button id="dismiss" aria-label="Close search">Esc</button>
   </div>
   <div id="matches" role="listbox" aria-label="Results"></div>
   <div id="hint" role="status"></div>
 </dialog>
-<main>
-  <section id="handoff">
-    <h1>Can an agent retry a refund without paying twice?</h1>
-    <p>ASTRA breaks a simulated store, lets Tirion repair it, and accepts the fix only if unchanged tests pass.</p>
-    <div id="totals" hidden></div>
-  </section>
-  <section hidden id="night" aria-label="Archived shift">
-    <div id="cycles" role="group" aria-label="Select cycle"></div>
-  </section>
-  <div class="title">
-    <div>
-      <h2 id="cycleTitle"></h2>
-      <div class="meta"><span id="result"></span><span id="stamp"></span><span id="archive"></span><span id="elapsed"></span></div>
-      <span id="status" role="status">Connecting…</span>
-    </div>
-    <div class="actions">
-      <button id="viewReport" hidden>View report</button>
-      <a hidden href="./runs.json" id="download" download="morning-report.md"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download report</a>
-    </div>
-  </div>
-  <details class="panel" id="reportPanel" hidden>
-    <summary>Morning report</summary>
-    <div id="guidance" hidden>
-      <h3>What to check first</h3><p id="first"></p>
-      <h3>Remaining risk</h3><p id="risk"></p>
-    </div>
-    <div id="reportText"></div>
-  </details>
-  <div class="story">
-    <section id="broke" hidden>
-      <h3>What broke</h3>
-      <b id="fault"></b><ul id="failures"></ul>
-    </section>
-    <section id="changed" hidden>
-      <h3>Tirion changed</h3>
-      <code id="file"></code>
-      <div class="diff"><code id="broken"></code><code id="edit"></code></div>
-      <div id="choices"></div>
-    </section>
-    <section class="score">
-      <h3>Tests proved</h3>
-      <div class="counts"><output id="beforeCount"></output> → <output id="afterCount"></output></div>
-      <div id="money" hidden></div>
-    </section>
-    <section id="approval" hidden>
-      <h3>Gate</h3>
-      <a id="gate"></a>
-      <code id="revision"></code>
-    </section>
-  </div>
-  <div class="grid">
-    <section class="panel">
-      <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 7 2 2 4-5M12 7h9M3 17l2 2 4-5m3 3h9"/></svg>Regression checks</h2>
-      <table aria-label="Refund test results"><thead><tr><th scope="col">Test case</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody id="tests"></tbody></table>
-    </section>
-    <section class="panel">
-      <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Agents and handoffs</h2>
-      <div class="roles"><span>Step</span><span>Who</span><span>Duration</span><span>Output</span></div>
-      <div id="timeline"></div>
-    </section>
-  </div>
-  <section class="panel" id="rejected" hidden tabindex="-1">
-    <h2>A fix we rejected</h2>
-    <div class="compare">
-      <div><small id="earlier"></small><code id="proposal"></code><b class="fail">Failed · Rejected</b> <span id="failedTest"></span></div>
-      <div><small id="acceptedCycle"></small><code id="acceptedEdit"></code><b class="pass">Passed · Accepted</b> <span id="passedTest"></span></div>
-    </div>
-  </section>
-  <details class="panel"><summary>Repair evidence</summary><pre id="evidence"></pre></details>
-    <div class="links">
-      <a href="https://github.com/Mohiit70/Night-Shift-Hackathon/tree/main/runs">All reports ↗</a>
-      <a href="https://github.com/Mohiit70/Night-Shift-Hackathon/blob/main/runs/night-1797945923740.jsonl">Event log ↗</a>
-      <a href="https://github.com/Mohiit70/Night-Shift-Hackathon">GitHub ↗</a>
-    </div>
-</main>
-<script type="module" src="./console.js"></script>
+<script type="module" src="./archive.js"></script>
 </body></html>
