@@ -37,6 +37,7 @@ for (const [index,run] of runs.entries()) {
   if (report!==readFileSync('runs/'+run.id+'/morning.md','utf8'))
     throw new Error('Report mismatch for '+run.id)
   writeFileSync('docs/reports/'+run.id+'.md',report)
+  run.scenario=Object.keys(scenarios).find(key=>scenarios[key].fault===run.events[1].result.fault)
   run.story=describe(run)
   run.report=true
   run.reportText=report
