@@ -26,7 +26,8 @@ createServer((req,res)=>{
       res.setHeader('Content-Type','font/woff2')
       return res.end(readFileSync('docs'+req.url))
     }
-    if (req.url==='/') return send('text/html',readFileSync('docs/index.html'))
+    if (req.url==='/') return send('text/html',readFileSync('web/monitor.html'))
+    if (req.url==='/search.js') return send('text/javascript',readFileSync('docs/search.js'))
     if (req.url==='/console.js') return send('text/javascript',readFileSync('docs/console.js'))
     if (req.url==='/runs.json' || req.url==='/runs') return send('application/json',JSON.stringify(listRuns()))
     if (req.url.startsWith('/report/')) {
