@@ -200,7 +200,7 @@ function selectRun(){
 }
 async function refresh() {
   try {
-    const response = await fetch('./runs.json')
+    const response = await fetch('./runs')
     if (!response.ok) throw new Error('Could not read runs')
     const next = await response.json()
     if (JSON.stringify(next)!==JSON.stringify(items) || statusLine.textContent) {

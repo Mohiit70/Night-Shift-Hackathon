@@ -33,7 +33,7 @@ Across **13 unattended cycles**, the number of passing checks rose from **48/70 
 
 1. Open [cycle 13](https://mohiit70.github.io/Night-Shift-Hackathon/#night-1797945923740-12). Find the two failed checks that pass after repair.
 2. Press **Ctrl+K** or **⌘K**, or tap **Search**. Enter **3** to see what happens when an AI sends `"false"` as text.
-3. Expand **Repair evidence** to inspect the code change. Download **Morning report** for the timeline.
+3. Expand **Repair evidence** to inspect the code change. Select **Download report** for the timeline.
 
 The dashboard replays archived results. No installation or API key is needed.
 
@@ -49,8 +49,8 @@ npm test
 npm start
 ```
 
-Open [localhost:3000](http://127.0.0.1:3000). Choose cycle 13 and expand **Repair evidence**.
-Compare it with `nova-03`, where using the order ID blocked a valid partial refund.
+Open [cycle 13](http://127.0.0.1:3000/#night-1797945923740-12) and expand **Repair evidence**.
+Compare it with `nova-03` in the [worker monitor](http://127.0.0.1:3000/monitor), where using the order ID blocked a valid partial refund.
 The [final report](runs/night-1797945923740-12/morning.md) shows the accepted edit.
 
 ## What the overnight run proves
@@ -124,7 +124,7 @@ npm run shift -- demo-01
 npm start
 ```
 
-The local console listens on 127.0.0.1 port 3000. You can start it in
+The [local worker monitor](http://127.0.0.1:3000/monitor) shows in-progress runs. You can start it in
 another terminal during a shift. Set ASTRA_MODEL_PORT to use a separate
 local model server for the advisory agents. Pick a new run ID for a fresh
 experiment. Never run two workers against one ID concurrently.
@@ -196,7 +196,12 @@ any cycle was blocked. The smoke tests are separate from overnight proof.
 
 ## Inspect recorded runs
 
-For a quick tour, run `npm start` after installing dependencies. The latest
+Run `npm start` after installing dependencies. The [dashboard](http://127.0.0.1:3000/)
+shows the verified batch. Choose **Open the console** to compare the test grids,
+filter cycles, inspect each role or read the morning report. Press Ctrl+K or
+⌘K to search the archive or switch themes.
+
+Open the [worker monitor](http://127.0.0.1:3000/monitor) for local work. The latest
 local run appears first when available. Select `night-1797945923740-12`
 for the final verified refund and use the numbered buttons to browse all
 13 cycles in chronological order. The console labels saved runs as archived.
@@ -204,7 +209,8 @@ Choose `nova-02` for a verified repair or `nova-03` to see why the verifier
 rejected an order-level key. The `night-1797798965312-0` record covers one
 approved cycle of an interrupted batch. It does not document six hours.
 Download the selected Markdown report or expand Repair evidence for raw TAP.
-Geist and IBM Plex Mono are served locally with licenses in `docs/fonts`.
+Geist, Instrument Serif and IBM Plex Mono are served locally with licenses in `docs/fonts`.
+The archived console uses Lucide icons and a GitHub mark from Simple Icons.
 Codex also contributed the console redesign and browser verification.
 
 ## Coverage
