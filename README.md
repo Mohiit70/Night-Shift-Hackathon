@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-<p align="center"><strong>Can an agent retry a US$50 refund without paying US$100?</strong></p>
+<p align="center"><strong>Can an agent retry a US$45 refund without paying US$90?</strong></p>
 
 <p align="center">
   <a href="runs/README.md"><img alt="Unattended run of 6 hours 3 minutes 58 seconds" src="https://img.shields.io/badge/overnight-6h_03m_58s-2349ef"></a>
@@ -14,6 +14,7 @@
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-51596b"></a>
 </p>
 
+  <a href="https://youtu.be/tldkDLZXdVw"><strong>Watch the demo on YouTube ↗</strong></a> ·
 <p align="center">
   <a href="https://mohiit70.github.io/Night-Shift-Hackathon/"><strong>Explore the dashboard ↗</strong></a> ·
   <a href="runs/README.md">Overnight report</a> ·
