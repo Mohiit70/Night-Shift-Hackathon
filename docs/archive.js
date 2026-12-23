@@ -22,7 +22,19 @@ const repaired=summary.after-summary.before
 const title=r=>r.events[1].result.title
 const counts=r=>r.before.pass+'/'+r.before.tests+' → '+r.after.pass+'/'+r.after.tests
 const value=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const icon=name=>`<svg aria-hidden="true"><use href="./icons.svg#${name}"/></svg>`
+const icon=name=>`<svg aria-hidden="true" data-symbol="${name}"></svg>`
+
+// Treat archived text and URL-derived choices as untrusted at the rendering boundary.
+function mount(container,markup){
+  const fragment=DOMPurify.sanitize(markup,{RETURN_DOM_FRAGMENT:true,FORBID_TAGS:['style'],FORBID_ATTR:['style']})
+  for(const svg of fragment.querySelectorAll('svg[data-symbol]')){
+    if(!/^[a-z-]+$/.test(svg.dataset.symbol)) continue
+    const use=document.createElementNS('http://www.w3.org/2000/svg','use')
+    use.setAttribute('href','./icons.svg#'+svg.dataset.symbol)
+    svg.append(use)
+  }
+  container.replaceChildren(fragment)
+}
 const tile=name=>`<span class="tile">${icon(name)}</span>`
 const brand='<a class="brand" href="#home"><img src="./astra.svg" width="28" height="28" alt="">ASTRA</a>'
 const arrow=icon('arrow-right')
@@ -33,7 +45,10 @@ function toggleTheme(){
   const next=dark()?'light':'dark'
   document.documentElement.dataset.theme=next
   try {localStorage.setItem('astra-theme',next)} catch {}
-  for(const button of document.querySelectorAll('[data-theme-toggle]')) button.outerHTML=theme()
+  for(const button of document.querySelectorAll('[data-theme-toggle]')) {
+    button.setAttribute('aria-label','Switch to '+(dark()?'light':'dark')+' mode')
+    mount(button,icon(dark()?'sun':'moon'))
+  }
 }
 
 const faults={
@@ -240,7 +255,7 @@ function render(){
   if(cycle) content=shell('cycles',detail(cycle))
   else if(Object.hasOwn(views,route)) content=shell(route,views[route]())
   else content=landing()
-  app.innerHTML=content
+  mount(app,content)
   document.title='ASTRA · '+(cycle?cycle.label:pages[route]?.[1]||'Overnight refund reliability')
   window.scrollTo(0,0)
   if(['how','faults','rules','rejected'].includes(route)) document.getElementById(route)?.scrollIntoView()
@@ -256,7 +271,7 @@ app.addEventListener('click',event=>{
   const phase=button.dataset.phase
   if(phase){
     document.querySelectorAll('[data-phase]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
-    document.getElementById('plot').innerHTML=matrix(phase)
+    mount(document.getElementById('plot'),matrix(phase))
     document.getElementById('phaseCount').textContent=(summary.total-summary[phase])+' failing '+phase+' repair.'
   }
 })
